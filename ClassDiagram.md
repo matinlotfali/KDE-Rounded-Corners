@@ -80,6 +80,7 @@ classDiagram
             -checkMaximized()
             -windowRemoved()
             -windowResized()
+            -windowMaximizedStateChanged()
             findWindow()
             addWindow()
             get_window_titles()

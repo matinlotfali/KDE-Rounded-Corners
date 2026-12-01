@@ -103,7 +103,7 @@ namespace ShapeCorners
         void windowRemoved(KWin::EffectWindow *kwindow);
 
         /**
-         * @brief Checks if a window is maximized by comparing its geometry to the screen region.
+         * @brief Checks if a window is maximized by KWin or fills the maximize area.
          * @param kwindow The EffectWindow to check.
          */
         void checkMaximized(KWin::EffectWindow *kwindow) const;
@@ -114,6 +114,14 @@ namespace ShapeCorners
          * @param size The new geometry (unused).
          */
         void windowResized(KWin::EffectWindow *kwindow, const QRectF &size);
+
+        /**
+         * @brief Handles maximize state changes by updating tiling and maximized state.
+         * @param kwindow The EffectWindow whose maximize state changed.
+         * @param horizontal The new horizontal maximize state, which only the debug log reads.
+         * @param vertical The new vertical maximize state, which only the debug log reads.
+         */
+        void windowMaximizedStateChanged(KWin::EffectWindow *kwindow, bool horizontal, bool vertical);
 
     private:
         /**

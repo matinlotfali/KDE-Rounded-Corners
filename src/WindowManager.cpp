@@ -7,6 +7,7 @@
 #include <effect/effectwindow.h>
 #include <memory>
 #include <ranges>
+#include <window.h>
 #include "Config.h"
 #include "TileChecker.h"
 #include "Window.h"
@@ -104,6 +105,9 @@ bool ShapeCorners::WindowManager::addWindow(KWin::EffectWindow *kwindow)
 
     // KWin reports geometry changes on each window.
     connect(kwindow, &KWin::EffectWindow::windowFrameGeometryChanged, this, &WindowManager::windowResized);
+    // KWin reports maximize state changes on each window.
+    connect(kwindow, &KWin::EffectWindow::windowMaximizedStateChanged, this,
+            &WindowManager::windowMaximizedStateChanged);
     // Minimizing and desktop membership changes update the tiled state.
     connect(kwindow, &KWin::EffectWindow::minimizedChanged, this, &WindowManager::checkTiled);
     connect(kwindow, &KWin::EffectWindow::windowDesktopsChanged, this, &WindowManager::checkTiled);
@@ -198,14 +202,25 @@ void ShapeCorners::WindowManager::checkMaximized(KWin::EffectWindow *kwindow) co
         return;
     }
 
+    // Return early for a window that KWin maximized.
+    window->isMaximized = kwindow->window()->maximizeMode() == KWin::MaximizeFull;
+    if (window->isMaximized) {
+#ifdef DEBUG_MAXIMIZED
+        qInfo() << "ShapeCorners: window maximized by KWin" << kwindow->windowClass();
+#endif
+        return;
+    }
+
+    // Other windows count as maximized when they fill the maximize area.
     const auto frame   = kwindow->frameGeometry();
     const auto maxArea = KWin::effects->clientArea(KWin::MaximizeArea, kwindow);
 
-    constexpr qreal tolerance = 1.0;
-    window->isMaximized       = (qAbs(frame.x() - maxArea.x()) <= tolerance) &&
-                                (qAbs(frame.y() - maxArea.y()) <= tolerance) &&
-                                (qAbs(frame.width() - maxArea.width()) <= tolerance) &&
-                                (qAbs(frame.height() - maxArea.height()) <= tolerance);
+    // KWin rounds window sizes by up to 0.5 + 1/scale px.
+    const qreal tolerance = qMax(1.0, 0.5 + 1.0 / kwindow->screen()->scale());
+    window->isMaximized   = (qAbs(frame.x() - maxArea.x()) <= tolerance) &&
+                            (qAbs(frame.y() - maxArea.y()) <= tolerance) &&
+                            (qAbs(frame.width() - maxArea.width()) <= tolerance) &&
+                            (qAbs(frame.height() - maxArea.height()) <= tolerance);
 
 #ifdef DEBUG_MAXIMIZED
     qDebug() << "ShapeCorners: maximize area" << maxArea << "window" << kwindow->frameGeometry();
@@ -219,8 +234,23 @@ void ShapeCorners::WindowManager::windowResized(KWin::EffectWindow *kwindow, con
 {
     Q_UNUSED(size);
 
+#ifdef DEBUG_MAXIMIZED
+    qDebug() << "ShapeCorners: window resized" << kwindow->windowClass();
+#endif
     checkMaximized(kwindow);
     checkTiled();
+}
+
+void ShapeCorners::WindowManager::windowMaximizedStateChanged(KWin::EffectWindow *kwindow, bool horizontal,
+                                                              bool vertical)
+{
+    Q_UNUSED(horizontal);
+    Q_UNUSED(vertical);
+
+#ifdef DEBUG_MAXIMIZED
+    qDebug() << "ShapeCorners: maximized state changed" << kwindow->windowClass() << horizontal << vertical;
+#endif
+    windowResized(kwindow, QRectF());
 }
 
 void ShapeCorners::WindowManager::checkMaximized()
