@@ -37,6 +37,12 @@ BuildRequires:  libdrm-devel
 BuildRequires:  wayland-devel
 BuildRequires:  %{kwin_pkg_name}-devel
 
+# The effect loads only in the KWin version it was built against, so the package requires that version.
+%global kwin_version %(rpm -q --qf '%%{VERSION}' %{kwin_pkg_name}-devel 2>/dev/null | grep -v 'not installed')
+%if "%{kwin_version}" != ""
+Requires:       %{kwin_pkg_name}%{?_isa} = %{kwin_version}
+%endif
+
 %description
 KDE Rounded Corners is a desktop effect for KWin that smoothly rounds
 the corners of all windows and optionally adds an outline, with

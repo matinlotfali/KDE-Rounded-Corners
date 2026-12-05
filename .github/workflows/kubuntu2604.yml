@@ -9,7 +9,7 @@ on:
     paths: [ '**/kubuntu2604.yml' ]
   workflow_dispatch:
   schedule:
-      - cron: "0 0 * * *"
+      - cron: "41 0 * * *"
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
