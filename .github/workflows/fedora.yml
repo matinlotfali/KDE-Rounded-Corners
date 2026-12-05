@@ -9,7 +9,7 @@ on:
     paths: [ '**/fedora.yml' ]
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
@@ -45,22 +45,22 @@ jobs:
     - name: Fetch Build Versions
       id: version
       run: |
-        export LAST_RELEASE_TAG=$(git describe --tags --abbrev=0);
-        export REV_COUNT=$(git rev-list --count ${LAST_RELEASE_TAG}..HEAD);
-        export PKG_VERSION=$(echo ${LAST_RELEASE_TAG} | sed 's/^v//');
-        export KWIN_VERSION=$(dnf info kwin | awk '$1=="Version" {print $3}' | head -1);
+        LAST_RELEASE_TAG=$(git describe --tags --abbrev=0);
+        REV_COUNT=$(git rev-list --count "${LAST_RELEASE_TAG}..HEAD");
+        export PKG_VERSION=${LAST_RELEASE_TAG#v};
+        KWIN_VERSION=$(dnf info kwin | awk '$1=="Version" {print $3}' | head -1);
         export CURRENT_BUILD_VERSION=${PKG_VERSION}.${REV_COUNT}-${KWIN_VERSION};
         echo "Current build version: ${CURRENT_BUILD_VERSION}";
-        echo "CURRENT_BUILD_VERSION=${CURRENT_BUILD_VERSION}" >> $GITHUB_ENV
+        echo "CURRENT_BUILD_VERSION=${CURRENT_BUILD_VERSION}" >> "$GITHUB_ENV"
 
-        export COPR_BUILD_VERSION=$(copr monitor matinlotfali/KDE-Rounded-Corners | jq -r 'first["pkg_version"]');
+        COPR_BUILD_VERSION=$(copr monitor matinlotfali/KDE-Rounded-Corners | jq -r 'first["pkg_version"]');
         echo "Copr build version: ${COPR_BUILD_VERSION}";
-        echo "COPR_BUILD_VERSION=${COPR_BUILD_VERSION}" >> $GITHUB_ENV
+        echo "COPR_BUILD_VERSION=${COPR_BUILD_VERSION}" >> "$GITHUB_ENV"
 
         if [ "${CURRENT_BUILD_VERSION}" != "${COPR_BUILD_VERSION}" ]; then
-          echo "version_changed=true" >> $GITHUB_OUTPUT
+          echo "version_changed=true" >> "$GITHUB_OUTPUT"
         else
-          echo "version_changed=false" >> $GITHUB_OUTPUT
+          echo "version_changed=false" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Install Build Dependencies
@@ -75,7 +75,7 @@ jobs:
         cmake --build . --config ${{env.BUILD_TYPE}} -j
         cpack -V -G RPM
         mkdir -p artifacts
-        mv ${RPM_NAME}.rpm artifacts/${RPM_NAME}_${DISTRO_SUFFIX}.rpm
+        mv "${RPM_NAME}.rpm" "artifacts/${RPM_NAME}_${DISTRO_SUFFIX}.rpm"
 
     - name: Configure & Build For X11
       if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION
@@ -84,16 +84,16 @@ jobs:
         cmake . -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DKWIN_X11=ON
         cmake --build . --config ${{env.BUILD_TYPE}} -j
         cpack -V -G RPM
-        mv ${RPM_NAME}_x11.rpm artifacts/${RPM_NAME}_${DISTRO_SUFFIX}_x11.rpm
-        echo "rpm_file=artifacts/${RPM_NAME}_${DISTRO_SUFFIX}.rpm" >> $GITHUB_OUTPUT
-        echo "rpm_file_x11=artifacts/${RPM_NAME}_${DISTRO_SUFFIX}_x11.rpm" >> $GITHUB_OUTPUT
+        mv "${RPM_NAME}_x11.rpm" "artifacts/${RPM_NAME}_${DISTRO_SUFFIX}_x11.rpm"
+        echo "rpm_file=artifacts/${RPM_NAME}_${DISTRO_SUFFIX}.rpm" >> "$GITHUB_OUTPUT"
+        echo "rpm_file_x11=artifacts/${RPM_NAME}_${DISTRO_SUFFIX}_x11.rpm" >> "$GITHUB_OUTPUT"
 
     - name: Hash Package Contents
       if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION
       id: hash
       run: |
         HASH=$(sh tools/package-hash.sh artifacts/*.rpm)
-        echo "hash=${HASH}" >> $GITHUB_OUTPUT
+        echo "hash=${HASH}" >> "$GITHUB_OUTPUT"
 
     - name: Check If Package Contents Were Already Uploaded
       if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION

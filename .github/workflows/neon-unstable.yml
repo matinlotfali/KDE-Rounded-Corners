@@ -9,7 +9,7 @@ on:
     paths: [ '**', '!**/**.md', '!**/**.png', '!**/**.yml', '**/neon-unstable.yml' ]
   workflow_dispatch:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "31 0 * * *"
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)

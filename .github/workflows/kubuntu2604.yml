@@ -9,7 +9,7 @@ on:
     paths: [ '**/kubuntu2604.yml' ]
   workflow_dispatch:
   schedule:
-      - cron: "0 0 * * *"
+      - cron: "41 0 * * *"
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
@@ -60,7 +60,7 @@ jobs:
       run: |
         cpack -V -G DEB
         mkdir -p artifacts
-        mv ${DEB_NAME}.deb artifacts/${DEB_NAME}_${DISTRO_SUFFIX}.deb
+        mv "${DEB_NAME}.deb" "artifacts/${DEB_NAME}_${DISTRO_SUFFIX}.deb"
 
     - name: Configure & Build X11
       run: |
@@ -71,19 +71,19 @@ jobs:
       id: package
       run: |
         cpack -V -G DEB
-        mv ${DEB_NAME}_x11.deb artifacts/${DEB_NAME}_${DISTRO_SUFFIX}_x11.deb
-        echo "deb_file_wayland=artifacts/${DEB_NAME}_${DISTRO_SUFFIX}.deb" >> $GITHUB_OUTPUT
-        echo "deb_file_x11=artifacts/${DEB_NAME}_${DISTRO_SUFFIX}_x11.deb" >> $GITHUB_OUTPUT
+        mv "${DEB_NAME}_x11.deb" "artifacts/${DEB_NAME}_${DISTRO_SUFFIX}_x11.deb"
+        echo "deb_file_wayland=artifacts/${DEB_NAME}_${DISTRO_SUFFIX}.deb" >> "$GITHUB_OUTPUT"
+        echo "deb_file_x11=artifacts/${DEB_NAME}_${DISTRO_SUFFIX}_x11.deb" >> "$GITHUB_OUTPUT"
 
     - name: Compute Package Version
       id: version
       run: |
         LAST_TAG=$(git describe --tags --abbrev=0)
-        REV_COUNT=$(git rev-list --count ${LAST_TAG}..HEAD)
-        TAG_VERSION=$(echo ${LAST_TAG} | sed 's/^v//')
+        REV_COUNT=$(git rev-list --count "${LAST_TAG}..HEAD")
+        TAG_VERSION=${LAST_TAG#v}
         KWIN_VERSION=$(dpkg -s kwin-dev | grep '^Version:' | cut -d' ' -f2 | sed 's/^[0-9]*://' | cut -d'-' -f1)
         PKG_VERSION="${TAG_VERSION}.${REV_COUNT}.${KWIN_VERSION}"
-        echo "pkg_version=${PKG_VERSION}" >> $GITHUB_OUTPUT
+        echo "pkg_version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
 
     - name: Check Launchpad PPA For Existing Version
       id: lp_check
@@ -96,13 +96,13 @@ jobs:
             VERSION_CHANGED=true
           fi
         done
-        echo "version_changed=${VERSION_CHANGED}" >> $GITHUB_OUTPUT
+        echo "version_changed=${VERSION_CHANGED}" >> "$GITHUB_OUTPUT"
 
     - name: Hash Package Contents
       id: hash
       run: |
         HASH=$(sh tools/package-hash.sh artifacts/*.deb)
-        echo "hash=${HASH}" >> $GITHUB_OUTPUT
+        echo "hash=${HASH}" >> "$GITHUB_OUTPUT"
 
     - name: Check If Package Contents Were Already Uploaded
       id: hash_check
