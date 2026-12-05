@@ -9,7 +9,7 @@ on:
     paths: [ '**/arch.yml' ]
   workflow_dispatch:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "7 0 * * *"
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)

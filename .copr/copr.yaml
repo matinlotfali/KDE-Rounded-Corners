@@ -1,2 +1,2 @@
 srpm_build_method: make_srpm
-srpm_build_chroot: fedora-44-x86_64
+srpm_build_chroot: fedora-45-x86_64
