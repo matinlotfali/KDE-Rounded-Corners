@@ -54,15 +54,15 @@ jobs:
         cpack -V -G RPM
         RPM_FILE=artifacts/${RPM_NAME}_${GITHUB_JOB}.rpm
         mkdir artifacts
-        mv ${RPM_NAME}.rpm ${RPM_FILE}
-        echo "RPM_FILE=${RPM_FILE}" >> $GITHUB_ENV
+        mv "${RPM_NAME}.rpm" "${RPM_FILE}"
+        echo "RPM_FILE=${RPM_FILE}" >> "$GITHUB_ENV"
 
     - name: Hash Package Contents
       id: hash
       run: |
-        HASH=$(sh tools/package-hash.sh ${RPM_FILE})
+        HASH=$(sh tools/package-hash.sh "${RPM_FILE}")
         echo "${HASH}" > uploaded-hash
-        echo "hash=${HASH}" >> $GITHUB_OUTPUT
+        echo "hash=${HASH}" >> "$GITHUB_OUTPUT"
 
     - name: Check If Package Contents Were Already Uploaded
       id: hash_check
