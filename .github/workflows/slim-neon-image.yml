@@ -1,0 +1,36 @@
+name: Slim Neon Images
+
+on:
+  push:
+    branches: [ master ]
+    paths: [ '**/slim-neon-image.yml' ]
+  workflow_dispatch:
+  schedule:
+    - cron: "13 0 * * *"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        edition: [ user, unstable ]
+
+    steps:
+    - name: Build and Push slim-neon-${{ matrix.edition }}
+      # A failed rebuild leaves the previous image in place, so this step never fails the scheduled run.
+      continue-on-error: true
+      run: |
+        echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        docker build -t ghcr.io/matinlotfali/slim-neon-${{ matrix.edition }}:latest - <<'EOF'
+        FROM ubuntu:24.04
+        LABEL org.opencontainers.image.source=https://github.com/${{ github.repository }}
+        RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gpg sudo \
+         && curl -fsSL https://archive.neon.kde.org/public.key | gpg --dearmor -o /usr/share/keyrings/neon.gpg \
+         && echo "deb [signed-by=/usr/share/keyrings/neon.gpg] http://archive.neon.kde.org/${{ matrix.edition }} noble main" > /etc/apt/sources.list.d/neon.list \
+         && apt-get update && apt-get install -y --no-install-recommends cmake g++ gettext extra-cmake-modules qt6-base-dev-tools libkf6configwidgets-dev libkf6kcmutils-dev kwin-dev kwin-x11-dev dpkg-dev file git jq \
+         && rm -rf /var/lib/apt/lists/*
+        EOF
+        docker push ghcr.io/matinlotfali/slim-neon-${{ matrix.edition }}:latest
