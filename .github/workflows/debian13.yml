@@ -51,17 +51,17 @@ jobs:
         cpack -V -G DEB
         DEB_FILE=artifacts/${DEB_NAME}_${GITHUB_JOB}.deb
         mkdir artifacts
-        mv ${DEB_NAME}.deb ${DEB_FILE}
-        echo "DEB_FILE=${DEB_FILE}" >> $GITHUB_ENV
+        mv "${DEB_NAME}.deb" "${DEB_FILE}"
+        echo "DEB_FILE=${DEB_FILE}" >> "$GITHUB_ENV"
         echo "USERNAME: $USERNAME"
         echo "HOST: $HOST"
 
     - name: Hash Package Contents
       id: hash
       run: |
-        HASH=$(sh tools/package-hash.sh ${DEB_FILE})
+        HASH=$(sh tools/package-hash.sh "${DEB_FILE}")
         echo "${HASH}" > uploaded-hash
-        echo "hash=${HASH}" >> $GITHUB_OUTPUT
+        echo "hash=${HASH}" >> "$GITHUB_OUTPUT"
 
     - name: Check If Package Contents Were Already Uploaded
       id: hash_check
