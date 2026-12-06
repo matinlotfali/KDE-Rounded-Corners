@@ -71,6 +71,8 @@ namespace ShapeCorners
          */
         void reconfigure(ReconfigureFlags flags) override;
 
+        void postPaintScreen() override;
+
         /**
          * @brief Prepares a window for painting.
          * @param w The effect window.
@@ -169,6 +171,8 @@ namespace ShapeCorners
         std::unique_ptr<WindowManager> m_windowManager;
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
+
+        bool m_animationNeedsRepaint = false;
 
         void WriteBreezeConfig(bool set_disabled);
     };
