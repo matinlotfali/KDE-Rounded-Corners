@@ -35,15 +35,19 @@ jobs:
     steps:
     - name: Refresh Ubuntu Packages
       # Switch to the Azure mirror — much faster than the default archive.ubuntu.com on GHA runners.
+      continue-on-error: true
       run: |
         sudo find /etc/apt -type f \( -name 'sources.list' -o -name '*.list' -o -name '*.sources' \) -exec sed -i 's|archive.ubuntu.com|azure.archive.ubuntu.com|g' {} +
         sudo apt-get update
 
     - name: Install Dependencies
+      continue-on-error: true
       run: |
         sudo apt-get -y install --no-install-recommends cmake g++ gettext extra-cmake-modules qt6-base-dev-tools libkf6configwidgets-dev libkf6kcmutils-dev kwin-dev kwin-x11-dev
         sudo apt-get -y install --no-install-recommends dpkg-dev file git curl jq
-        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+    - name: Trust Workspace for Git
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
     - name: Check out repository
       uses: actions/checkout@v7
