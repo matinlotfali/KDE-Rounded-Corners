@@ -25,6 +25,7 @@
 #include <core/renderviewport.h>
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
+#include <kconfig_version.h>
 #include <opengl/glutils.h>
 #include "Animation.h"
 #include "Config.h"
@@ -74,7 +75,11 @@ void ShapeCorners::Effect::WriteBreezeConfig(bool set_disabled)
     cfgGroup.writeEntry(keyOutlineIntensity, valueOutlineIntensity);
     cfgGroup.writeEntry(keyRoundedCorners, valueRoundedCorners);
     cfgGroup.writeEntry(keyOutlineEnabled, valueOutlineEnabled);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cfg->syncNow();
+#else
     cfg->sync();
+#endif
 
     QDBusConnection::sessionBus().send(QDBusMessage::createSignal(
             QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reloadConfig")));
