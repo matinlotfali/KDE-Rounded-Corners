@@ -20,16 +20,13 @@
 #pragma once
 
 #include <QObject>
-#include <QPointer>
 #include <chrono>
 #include <effect/offscreeneffect.h>
-#include <vector>
 #include "Shader.h"
 
 namespace ShapeCorners
 {
     class Animation;
-    class Window;
     class WindowManager;
 
     /**
@@ -177,9 +174,6 @@ namespace ShapeCorners
         std::unique_ptr<WindowManager> m_windowManager;
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
-
-        /// Windows needing another animation frame.
-        std::vector<QPointer<Window>> m_animatingWindows;
 
         void WriteBreezeConfig(bool set_disabled);
     };

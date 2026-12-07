@@ -26,6 +26,7 @@
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
 #include <opengl/glutils.h>
+#include <ranges>
 #include "Animation.h"
 #include "Config.h"
 #include "Window.h"
@@ -95,9 +96,11 @@ ShapeCorners::Effect::Effect()
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
         // Focus transitions start even when both clients are idle.
-        connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, [] {
-            KWin::effects->addRepaintFull();
+        connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, [this](KWin::EffectWindow *kwindow) {
+            auto *const window = m_windowManager->findWindow(kwindow);
+            m_animation->setActiveWindowChanged(window);
         });
+        m_animation->setActiveWindowChanged(m_windowManager->findWindow(KWin::effects->activeWindow()));
     }
 }
 
@@ -156,7 +159,6 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
     m_animation->update(*window);
     if (window->isAnimating) {
         kwindow->addRepaintFull();
-        m_animatingWindows.emplace_back(window);
     }
 
     // If the window should have rounded corners, adjust the paint and opaque regions.
@@ -211,12 +213,11 @@ void ShapeCorners::Effect::postPaintScreen()
 {
     KWin::effects->postPaintScreen();
     // Focus transitions continue without client content updates.
-    for (const auto &window : m_animatingWindows) {
-        if (window && window->isAnimating) {
+    for (const auto &window: m_windowManager->getWindows() | std::views::values) {
+        if (window->isAnimating && window->hasEffect(false)) {
             window->w->addRepaintFull();
         }
     }
-    m_animatingWindows.clear();
 }
 
 bool ShapeCorners::Effect::supported()
