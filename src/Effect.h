@@ -20,13 +20,16 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <chrono>
 #include <effect/offscreeneffect.h>
+#include <vector>
 #include "Shader.h"
 
 namespace ShapeCorners
 {
     class Animation;
+    class Window;
     class WindowManager;
 
     /**
@@ -71,6 +74,9 @@ namespace ShapeCorners
          */
         void reconfigure(ReconfigureFlags flags) override;
 
+        /**
+         * @brief Schedules the next frame for windows with ongoing animations.
+         */
         void postPaintScreen() override;
 
         /**
@@ -172,7 +178,8 @@ namespace ShapeCorners
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
 
-        bool m_animationNeedsRepaint = false;
+        /// Windows needing another animation frame.
+        std::vector<QPointer<Window>> m_animatingWindows;
 
         void WriteBreezeConfig(bool set_disabled);
     };

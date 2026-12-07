@@ -94,9 +94,7 @@ ShapeCorners::Effect::Effect()
         m_windowManager = std::make_unique<WindowManager>();
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
-        // Focus changes need a frame even when both clients are idle. Animation
-        // state is detected in prePaintWindow(), so waiting for client damage
-        // otherwise delays the transition until the application redraws.
+        // Focus transitions start even when both clients are idle.
         connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, [] {
             KWin::effects->addRepaintFull();
         });
@@ -157,7 +155,8 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
     // Animate window properties for smooth transitions.
     m_animation->update(*window);
     if (window->isAnimating) {
-        m_animationNeedsRepaint = true;
+        kwindow->addRepaintFull();
+        m_animatingWindows.emplace_back(window);
     }
 
     // If the window should have rounded corners, adjust the paint and opaque regions.
@@ -211,12 +210,13 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
 void ShapeCorners::Effect::postPaintScreen()
 {
     KWin::effects->postPaintScreen();
-    // Queue damage after the current paint pass has consumed it. Idle clients
-    // must not be responsible for advancing an effect's focus transition.
-    if (m_animationNeedsRepaint) {
-        m_animationNeedsRepaint = false;
-        KWin::effects->addRepaintFull();
+    // Focus transitions continue without client content updates.
+    for (const auto &window : m_animatingWindows) {
+        if (window && window->isAnimating) {
+            window->w->addRepaintFull();
+        }
     }
+    m_animatingWindows.clear();
 }
 
 bool ShapeCorners::Effect::supported()
