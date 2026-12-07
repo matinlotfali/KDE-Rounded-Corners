@@ -31,14 +31,12 @@ jobs:
       uses: actions/checkout@v7
 
     - name: Refresh Ubuntu Packages
-      # The slim image already has the build dependencies, so a failed refresh leaves the build working.
       continue-on-error: true
       run: |
         sudo find /etc/apt -type f \( -name 'sources.list' -o -name '*.list' -o -name '*.sources' \) -exec sed -i 's|archive.ubuntu.com|azure.archive.ubuntu.com|g' {} +
         sudo apt-get update
 
     - name: Install Dependencies
-      # The slim image already has these packages, so a failed update leaves the build working.
       continue-on-error: true
       run: |
         sudo apt-get install -y --no-install-recommends cmake g++ gettext extra-cmake-modules qt6-base-dev-tools libkf6configwidgets-dev libkf6kcmutils-dev kwin-dev kwin-x11-dev
