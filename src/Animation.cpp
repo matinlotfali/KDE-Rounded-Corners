@@ -4,11 +4,10 @@
 
 #include "Animation.h"
 #include <QDebug>
-#include <effect/effecthandler.h>
+#include <effect/effectwindow.h>
 #include "Config.h"
 #include "Window.h"
 #include "WindowConfig.h"
-#include "WindowManager.h"
 
 using namespace std::chrono;
 
@@ -16,14 +15,6 @@ ShapeCorners::Animation::Animation() = default;
 
 void ShapeCorners::Animation::update(Window &window)
 {
-    // If the active window has changed, start a new animation cycle.
-    const auto *const active        = KWin::effects->activeWindow();
-    const auto *const currentActive = currentActiveWindow != nullptr ? currentActiveWindow->w : nullptr;
-    if (active != currentActive) {
-        auto *const activeWindow = WindowManager::instance()->findWindow(active);
-        setActiveWindowChanged(activeWindow);
-    }
-
     // Fetch the current active and inactive configs from the palette once per update.
     const auto activeConfig   = WindowConfig::activeWindowConfig();
     const auto inactiveConfig = WindowConfig::inactiveWindowConfig();
@@ -80,15 +71,21 @@ void ShapeCorners::Animation::setActiveWindowChanged(Window *window)
     lastActiveWindow    = currentActiveWindow;
     currentActiveWindow = window;
 
-    // If animation is disabled, set the final configs and repaint both windows in full.
+    // Both sides of the focus transition update even when the clients are idle.
+    if (currentActiveWindow != nullptr) {
+        currentActiveWindow->w->addRepaintFull();
+    }
+    if (lastActiveWindow != nullptr) {
+        lastActiveWindow->w->addRepaintFull();
+    }
+
+    // Disabled animations use the final active and inactive configurations.
     if (Config::animationDuration() == 0) {
         if (currentActiveWindow != nullptr) {
             currentActiveWindow->currentConfig = WindowConfig::activeWindowConfig();
-            currentActiveWindow->w->addRepaintFull();
         }
         if (lastActiveWindow != nullptr) {
             lastActiveWindow->currentConfig = WindowConfig::inactiveWindowConfig();
-            lastActiveWindow->w->addRepaintFull();
         }
         return;
     }
