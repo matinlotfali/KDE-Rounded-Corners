@@ -4,13 +4,13 @@ This effect rounds the corners of your windows and adds an outline around them w
 
 This effect started as a fork of [shapecorners](https://sourceforge.net/projects/shapecorners/) with some additional contributions in [Alex47's project](https://github.com/alex47/KDE-Rounded-Corners), then optimized and reimplemented using shaders with influences from the [invert effect](https://github.com/KDE/kwin/tree/master/src/plugins/invert).
 
-This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See tests](#tested-on)).
+This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See tests](#tested-configurations)).
 <br>[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/yellow_img.png)](https://www.buymeacoffee.com/matinlotfali)
 
 <img width="666" alt="image" src="https://github.com/user-attachments/assets/eb798ead-a8d7-43d1-88fa-24241aa5f33f" />
 
-## Tested configurations + Download links (.deb, .rpm)
-* ![Wayland](https://img.shields.io/badge/Wayland-supported-green?logo=wayland) ![Wayland](https://img.shields.io/badge/X11-supported-green?logo=X.org)
+## Tested configurations
+- ![Wayland](https://img.shields.io/badge/Wayland-supported-green?logo=wayland) ![X11](https://img.shields.io/badge/X11-supported-green?logo=X.org)
 - [![Kubuntu 26.04](https://img.shields.io/github/actions/workflow/status/matinlotfali/KDE-Rounded-Corners/kubuntu2604.yml?label=Kubuntu%2026.04&logo=kubuntu&branch=master)](https://github.com/matinlotfali/KDE-Rounded-Corners/actions/workflows/kubuntu2604.yml)
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   ![](https://img.shields.io/badge/Plasma-6.6-blue)
@@ -56,7 +56,7 @@ This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   ![](https://img.shields.io/badge/Plasma-6.8-blueviolet)
 
-# Contributions:
+## Contributions
 
 - Compatibility of the effect with other effects like Wobbly windows
 - Compatibility with KWin for Plasma 6
@@ -84,7 +84,7 @@ This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See
  </picture>
 </a>
 
-# How to install using unofficial repositories
+## How to install using unofficial repositories
 
 Launchpad PPA at [matinlotfali/kde-rounded-corners](https://launchpad.net/~matinlotfali/+archive/ubuntu/kde-rounded-corners) for Kubuntu, Ubuntu, and KDE Neon
 
@@ -103,6 +103,17 @@ sudo dnf copr enable matinlotfali/KDE-Rounded-Corners
 sudo dnf install kwin-effect-roundcorners # or kwin-effect-roundcorners-x11 
 ```
 
+On openSUSE, add the same Copr repository with zypper. On Leap 16, replace both `opensuse-tumbleweed` parts of the URL with `opensuse-leap-16.0`.
+
+```bash
+sudo zypper addrepo https://copr.fedorainfracloud.org/coprs/matinlotfali/KDE-Rounded-Corners/repo/opensuse-tumbleweed/matinlotfali-KDE-Rounded-Corners-opensuse-tumbleweed.repo
+sudo zypper refresh
+sudo zypper install kwin-effect-roundcorners # or kwin-effect-roundcorners-x11 on Leap 16
+```
+
+> [!NOTE]
+> The Copr packages and the `.deb` downloads require the KWin version they were built against, because the effect loads only in that version. So dnf skips a KWin update until Copr publishes the rebuilt effect. On Debian, `apt-get upgrade` keeps `libkwin6` back, while `apt-get full-upgrade` removes the effect.
+
 AUR package by [xiota](https://aur.archlinux.org/account/xiota)
 
 ```bash
@@ -115,7 +126,7 @@ NixOS package by [flexagoon](https://github.com/flexagoon)
 nix-env -iA nixos.kde-rounded-corners
 ```
 
-# How to build from source code
+## How to build from source code
 
 You need to install development packages for your distribution first:
 
@@ -178,6 +189,14 @@ sudo make install
   
 If you are building for X11, use the command `cmake .. -DKWIN_X11=ON` instead of `cmake ..`
 
+This build also needs the KWin X11 development package:
+- `kwin-x11-dev` on Debian Sid, Kubuntu 26.04 and KDE Neon
+- `kwin-x11-devel` on Fedora
+- `kwin6-x11-devel` on openSUSE Leap 16
+- `kwin-x11` from the AUR on Arch
+
+Debian 13, openSUSE Tumbleweed and Void ship no such package.
+
 </details>
 <details>
 <summary>Building for KDE Linux distro</summary>
@@ -202,7 +221,7 @@ This way, the plugin is installed in a form that `systemd-sysext` can recognize 
 
 </details>
 
-# How to load or unload the effect
+## How to load or unload the effect
 
 To activate the effect, you can now log out and log back in, or run the command below inside the `build` directory:
 
@@ -215,9 +234,10 @@ To fully uninstall the effect, run the following commands inside the `build` dir
 ```bash
 sh ../tools/unload.sh
 sudo make uninstall
+rm -f ~/.config/autostart/test-install-kde-rounded-corners.desktop
 ```
 
-# How to auto-install after KWin update
+## How to auto-install after KWin update
 
 After each KWin package update, the effect becomes incompatible. So it won't load without a rebuild.
 
@@ -229,47 +249,63 @@ below inside the `build` directory:
 sh ../tools/install-autorun-test.sh
 ```
 
-The command above adds a `.desktop` file inside the `autorun` directory which checks if the effect is still compatible,
+The command above adds `~/.config/autostart/test-install-kde-rounded-corners.desktop`, which checks at each login if the effect is still compatible.
 If it is incompatible, the script will automatically rebuild and reinstall the effect.
 
 > [!NOTE]
-> The script uses `qdbus` to show a progress bar. `qdbus` is not installed by default. You need to manually install the package `qtchooser`.
+> The script shows its dialogs with `kdialog`, so install the `kdialog` package first.
+> It also reinstalls into `/usr` with `sudo`, so it does not work with the KDE Linux build above.
 
-# How to adjust its settings
+## How to adjust its settings
 
 You can change the corner radius, outlines, exclusions, and more in:
 
-> System Settings → Workspace Behavior → Desktop Effects → Rounded Corners
+> System Settings → Apps & Windows → Window Management → Desktop Effects → Rounded Corners (formerly ShapeCorners)
 
-# Extra Tips
+## Extra Tips
 
-## How to add more languages to the translation
+### How to add more languages to the translation
 
-Translations are stored in `po/<lang>/kcmcorners.po`. One can copy from other languages and start editing it in a different subdirectory of `po`.
+Translations are stored in `po/<lang>/kcmcorners.po`. To add a language, copy the template `po/kcmcorners.pot` into a new subdirectory of `po` as `kcmcorners.po` and translate it.
 
-If the `kcm.ui` changes, a new language template `.pot` can be generated by running the script `tools/generate-messages.sh`.
+If `src/kcm/KCM.ui` changes, regenerate that template by running `sh tools/generate-messages.sh` from the repository root.
+The script needs `extractrc` and `xgettext`:
+- `extractrc` comes from `kde-dev-scripts` on Arch and Fedora, and from `kdesdk-scripts` on Debian, Ubuntu and openSUSE.
+- `xgettext` comes from `gettext`, or from `gettext-tools` on openSUSE.
 
-## How to add shadow to windows without decoration (like Steam)
+### How the code is organized
+
+[ClassDiagram.md](ClassDiagram.md) shows the classes of the effect and its settings module. [SequenceDiagram.md](SequenceDiagram.md) shows how the effect paints a window in each frame.
+
+### How to add shadow to windows without decoration (like Steam)
 
 You can add shadows for specific windows using the hack below.
 
-1. In [ System settings ] → [ Window management ] → [ Window rules ] → [ Appearance & Fixes ]:
+1. In [ System settings ] → [ Apps & Windows ] → [ Window Management ] → [ Window Rules ] → [ Appearance & Fixes ]:
 
    **Add [steam] and set [ No titlebar ] and frame to [ No ]**
 
-2. In [ System settings ] → [ Application Style ] → [ Window decoration ] → [ Breeze theme setting ] → [ Window specific overrides ]:
+2. In [ System settings ] → [ Appearance & Style ] → [ Colors & Themes ] → [ Window Decorations ] → [ Breeze theme setting ] → [ Window specific overrides ]:
 
    **Add [steam] and set [ Hide Window title bar ] to [ Yes ].**
 
 After that, the Steam window gets its shadows back.
 
-## How to add debug messages
+### How to add debug messages
 
 When troubleshooting or reporting an issue, it might be useful to enable Debug logs during the build time using:
 
 ```bash
 cmake .. -DCMAKE_BUILD_TYPE=Debug
 cmake --build . -j
+sudo make install
+sh ../tools/load.sh
+```
+
+The logs for the inclusion and exclusion lists and for maximized windows need their own options, which also switch the build to Debug:
+
+```bash
+cmake .. -DDEBUG_INCLUSIONS=ON -DDEBUG_MAXIMIZED=ON
 ```
 
 You may also need to add the `default.debug=true` rule in `~/.config/QtProject/qtlogging.ini`. The example of the file content is:
@@ -284,7 +320,7 @@ default.debug=true
 After the installation and loading the effect, debug messages would appear in `journalctl`:
 
 ```bash
-journalctl -f | grep kwin
+journalctl -f | grep ShapeCorners
 ```
 
 or have some colorful logs with
