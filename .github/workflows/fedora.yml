@@ -34,6 +34,8 @@ jobs:
     steps:
     - name: Install CLI Dependencies
       run: |
+        echo 'fastestmirror=True' >> /etc/dnf/dnf.conf
+        echo 'minrate=1M' >> /etc/dnf/dnf.conf
         dnf -y install rpm-build git copr-cli jq
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
