@@ -289,5 +289,11 @@ void ShapeCorners::Effect::windowAdded(KWin::EffectWindow *kwindow)
         // Redirect the window and set the shader if it was successfully added.
         redirect(kwindow);
         setShader(kwindow, m_shaderManager.GetShader().get());
+
+        // Windows that KWin activates before adding them start their focus transition here.
+        auto *const window = m_windowManager->findWindow(kwindow);
+        if (window->isActive()) {
+            m_animation->setActiveWindowChanged(window);
+        }
     }
 }
