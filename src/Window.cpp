@@ -70,6 +70,18 @@ bool ShapeCorners::Window::hasOutline() const
     return true;
 }
 
+bool ShapeCorners::Window::hasAnimatedEffect() const
+{
+    if (Config::effectType() == 0 || Config::effectIntensity() <= 0.0) {
+        return false;
+    }
+    // Stay on while the effect fades out after the window lost focus.
+    if (Config::effectActiveOnly() && activeAmount <= 0.F) {
+        return false;
+    }
+    return hasOutline();
+}
+
 #ifdef QT_DEBUG
 QDebug KWin::operator<<(const QDebug &debug, const EffectWindow &kwindow)
 {

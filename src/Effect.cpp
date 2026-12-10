@@ -128,6 +128,10 @@ void ShapeCorners::Effect::reconfigure(const ReconfigureFlags flags)
     if (!m_animation) {
         m_animation = std::make_unique<Animation>();
     }
+    if (!m_audio) {
+        m_audio = std::make_unique<Audio>();
+    }
+    m_audio->setEnabled(Config::audioReactive() && Config::effectType() != 0);
 }
 
 #if KWIN_EFFECT_API_VERSION >= 237
@@ -217,9 +221,10 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
 void ShapeCorners::Effect::postPaintScreen()
 {
     KWin::effects->postPaintScreen();
-    // Focus transitions continue without client content updates.
+    // Focus transitions and animated effects continue without client content updates.
     for (const auto &window: m_windowManager->getWindows() | std::views::values) {
-        if (window->isAnimating && window->hasEffect(false)) {
+        // Animated border effects change every frame, so they keep their window repainting.
+        if ((window->isAnimating || window->hasAnimatedEffect()) && window->hasEffect(false)) {
             window->w->addRepaintFull();
         }
     }

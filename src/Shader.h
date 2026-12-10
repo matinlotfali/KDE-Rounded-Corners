@@ -194,6 +194,19 @@ namespace ShapeCorners
         int m_shader_outerOutlineThickness = 0;
 
         /**
+         * \brief References to the animated effect uniforms declared in `effects.glsl`:
+         *        `effectType`, `effectTime`, `effectIntensity`, `effectGlowSize`,
+         *        `effectThickness`, `effectColor1` and `effectColor2`.
+         */
+        int m_shader_effectType      = 0;
+        int m_shader_effectTime      = 0;
+        int m_shader_effectIntensity = 0;
+        int m_shader_effectGlowSize  = 0;
+        int m_shader_effectThickness = 0;
+        int m_shader_effectColor1    = 0;
+        int m_shader_effectColor2    = 0;
+
+        /**
          * \brief Reference to `uniform sampler2D front;`
          *        Containing the active texture. When assigned to zero, it will contain the painted contents of the
          * window.

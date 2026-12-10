@@ -1,6 +1,10 @@
 
 #include "Shader.h"
+#include <algorithm>
+#include "Audio.h"
 #include <QFile>
+#include <chrono>
+#include <cmath>
 #include <QStandardPaths>
 #include <core/pixelgrid.h>
 #include <effect/effect.h>
@@ -24,6 +28,29 @@ namespace
     constexpr QVector2D toVector2D(const QSizeF &size)
     {
         return {static_cast<float>(size.width()), static_cast<float>(size.height())};
+    }
+
+    /**
+     * @brief The animation clock for the shader's `effectTime` uniform.
+     *
+     * The clock adds up the elapsed time multiplied by the speed at that moment, so changing the speed (or the music
+     * getting louder) speeds the animation up from where it is instead of making it jump. It wraps every hour, which
+     * keeps float precision good, and is a whole number of periods of the effects that repeat.
+     * @param speed How many seconds the clock advances per real second.
+     * @return The clock in seconds, from 0 to 3600.
+     */
+    float effectClock(const double speed)
+    {
+        using Clock = std::chrono::steady_clock;
+        static auto   last  = Clock::now();
+        static double phase = 0.0;
+
+        const auto now = Clock::now();
+        // Long gaps happen while nothing repaints. Continue from where the animation stopped.
+        const auto elapsed = std::min(std::chrono::duration<double>(now - last).count(), 0.25);
+        last               = now;
+        phase              = std::fmod(phase + elapsed * speed, 3600.0);
+        return static_cast<float>(phase);
     }
 
     /**
@@ -90,6 +117,13 @@ ShapeCorners::Shader::Shader()
     m_shader_outerOutlineAngle      = m_shader->uniformLocation("outerOutlineAngle");
     m_shader_outerOutlineThickness  = m_shader->uniformLocation("outerOutlineThickness");
     m_shader_front                  = m_shader->uniformLocation("front");
+    m_shader_effectType             = m_shader->uniformLocation("effectType");
+    m_shader_effectTime             = m_shader->uniformLocation("effectTime");
+    m_shader_effectIntensity        = m_shader->uniformLocation("effectIntensity");
+    m_shader_effectGlowSize         = m_shader->uniformLocation("effectGlowSize");
+    m_shader_effectThickness        = m_shader->uniformLocation("effectThickness");
+    m_shader_effectColor1           = m_shader->uniformLocation("effectColor1");
+    m_shader_effectColor2           = m_shader->uniformLocation("effectColor2");
     qInfo() << "ShapeCorners: shaders loaded.";
 }
 
@@ -140,6 +174,30 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
                          static_cast<float>(window.currentConfig.outerOutline.size * scale));
     m_shader->setUniform(m_shader_shadowSize, static_cast<float>(shadowSize));
     m_shader->setUniform(m_shader_shadowColor, window.currentConfig.shadowColor.toQColor());
+
+    // Animated border effect. Type 0 makes the shader skip the effect layer entirely.
+    const bool hasEffect = window.hasAnimatedEffect();
+    m_shader->setUniform(m_shader_effectType, hasEffect ? static_cast<int>(Config::effectType()) : 0);
+    if (hasEffect) {
+        // The music makes the glow and the border swell with the bass, brightens the effect and speeds it up.
+        const auto *audio = Config::audioReactive() ? Audio::current() : nullptr;
+        const float level = (audio != nullptr) ? audio->level() : 0.F;
+        const float bass  = (audio != nullptr) ? audio->bass() : 0.F;
+
+        // Effects limited to the active window fade in and out with the focus animation.
+        const float focus = Config::effectActiveOnly() ? window.activeAmount : 1.F;
+        const float fade  = focus * focus * (3.F - 2.F * focus);
+
+        const auto intensity = std::min(static_cast<float>(Config::effectIntensity()) * (1.F + 0.5F * level), 1.F);
+        m_shader->setUniform(m_shader_effectTime, effectClock(Config::effectSpeed() * (1.0 + 1.5 * level)));
+        m_shader->setUniform(m_shader_effectIntensity, intensity * fade);
+        m_shader->setUniform(m_shader_effectGlowSize,
+                             static_cast<float>(Config::effectGlowSize() * scale) * (1.F + 1.2F * bass));
+        m_shader->setUniform(m_shader_effectThickness,
+                             static_cast<float>(Config::effectThickness() * scale) * (1.F + 0.8F * bass));
+        m_shader->setUniform(m_shader_effectColor1, Config::effectColor());
+        m_shader->setUniform(m_shader_effectColor2, Config::effectColor2());
+    }
 
     // Set shader uniforms based on disabled states
     if (window.hasRoundCorners()) {
