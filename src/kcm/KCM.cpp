@@ -160,6 +160,17 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
         markAsChanged();
     });
 
+    // The effect's options only matter while an animated effect is selected.
+    const auto updateEffectControls = [this] {
+        ui->effectOptionsWidget->setEnabled(ui->kcfg_EffectType->currentIndex() != 0);
+    };
+    connect(ui->kcfg_EffectType, QOverload<int>::of(&QComboBox::currentIndexChanged), this, updateEffectControls);
+    updateEffectControls();
+
+    // The sensitivity only matters while the effect reacts to music.
+    connect(ui->kcfg_AudioReactive, &QCheckBox::toggled, ui->kcfg_AudioSensitivity, &QWidget::setEnabled);
+    ui->kcfg_AudioSensitivity->setEnabled(ui->kcfg_AudioReactive->isChecked());
+
     // Enable/disable animation
     connect(ui->AnimationCheckbox, &QRadioButton::toggled, [this](const bool checked) {
         ui->kcfg_AnimationDuration->setEnabled(checked);
