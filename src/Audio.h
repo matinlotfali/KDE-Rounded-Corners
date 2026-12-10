@@ -63,6 +63,7 @@ namespace ShapeCorners
         QElapsedTimer  m_runTime;
         QByteArray     m_buffer;
         QString        m_configPath;
+        bool           m_receiving = false;
         bool           m_enabled = false;
         float          m_level   = 0.F;
         float          m_bass    = 0.F;

@@ -11,6 +11,7 @@ namespace
 {
     constexpr int   BassBars      = 3;
     constexpr float MaxRange      = 1000.F;
+    constexpr float LevelGain     = 2.0F; // Averages over all bars sit low, so scale them up to fill the range.
     constexpr float ReleasePerFrame = 0.88F; // The level falls to this fraction each frame (cava sends 60 per second).
 
     ShapeCorners::Audio *instance = nullptr;
@@ -98,11 +99,13 @@ void ShapeCorners::Audio::start()
     file.close();
 
     m_buffer.clear();
+    m_receiving = false;
     m_runTime.start();
     m_process.setProgram(executable);
     m_process.setArguments({QStringLiteral("-p"), m_configPath});
     m_process.setStandardErrorFile(QProcess::nullDevice());
     m_process.start();
+    qInfo() << "ShapeCorners: listening to music through" << executable;
 }
 
 void ShapeCorners::Audio::stop()
@@ -130,7 +133,8 @@ void ShapeCorners::Audio::onFinished()
     }
     // Cava that quits right away has a problem that a restart would not fix, such as a missing audio source.
     if (m_runTime.elapsed() < 2000) {
-        qWarning() << "ShapeCorners: cava quit right after it started. Check that your audio setup works with cava.";
+        qWarning() << "ShapeCorners: cava quit right after it started (exit code" << m_process.exitCode()
+                   << "). Check that your audio setup works with cava.";
         return;
     }
     m_restartTimer.start();
@@ -168,9 +172,13 @@ void ShapeCorners::Audio::readOutput()
     if (n == 0) {
         return;
     }
+    if (!m_receiving) {
+        m_receiving = true;
+        qInfo() << "ShapeCorners: receiving audio data from cava.";
+    }
 
     const auto sensitivity = static_cast<float>(Config::audioSensitivity());
-    const float newLevel   = std::clamp(sum / (static_cast<float>(n) * MaxRange) * sensitivity, 0.F, 1.F);
+    const float newLevel   = std::clamp(sum / (static_cast<float>(n) * MaxRange) * sensitivity * LevelGain, 0.F, 1.F);
     const float newBass    = std::clamp(bass / (static_cast<float>(std::min(n, BassBars)) * MaxRange) * sensitivity, 0.F, 1.F);
 
     // Rise at once and fall slowly, so beats punch in and fade out instead of flickering.

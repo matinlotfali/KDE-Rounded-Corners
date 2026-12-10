@@ -188,13 +188,15 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
         const float focus = Config::effectActiveOnly() ? window.activeAmount : 1.F;
         const float fade  = focus * focus * (3.F - 2.F * focus);
 
-        const auto intensity = std::min(static_cast<float>(Config::effectIntensity()) * (1.F + 0.5F * level), 1.F);
-        m_shader->setUniform(m_shader_effectTime, effectClock(Config::effectSpeed() * (1.0 + 1.5 * level)));
+        // Silence is a calm, dimmer version of the effect and the bass punches it up to full brightness.
+        const auto base      = static_cast<float>(Config::effectIntensity());
+        const auto intensity = (audio != nullptr) ? std::min(base * (0.7F + 1.1F * bass + 0.5F * level), 1.F) : base;
+        m_shader->setUniform(m_shader_effectTime, effectClock(Config::effectSpeed() * (1.0 + 3.0 * level)));
         m_shader->setUniform(m_shader_effectIntensity, intensity * fade);
         m_shader->setUniform(m_shader_effectGlowSize,
-                             static_cast<float>(Config::effectGlowSize() * scale) * (1.F + 1.2F * bass));
+                             static_cast<float>(Config::effectGlowSize() * scale) * (1.F + 2.5F * bass));
         m_shader->setUniform(m_shader_effectThickness,
-                             static_cast<float>(Config::effectThickness() * scale) * (1.F + 0.8F * bass));
+                             static_cast<float>(Config::effectThickness() * scale) * (1.F + 2.0F * bass));
         m_shader->setUniform(m_shader_effectColor1, Config::effectColor());
         m_shader->setUniform(m_shader_effectColor2, Config::effectColor2());
     }
