@@ -45,6 +45,36 @@ vec4 gradientColor(vec4 c1, vec4 c2, float angleDeg, vec2 coord0)
 }
 
 /*
+ *  \brief Alpha of the outer outline at a point: the configured alpha next to bright window contents,
+ *         `outerOutlineDarkAlpha` next to dark ones, in between for everything else. A dark outline
+ *         that is clearly visible around a light window is lighter than a dark window and turns its
+ *         edge into a soft ramp; a dark window needs a denser outline to keep a crisp edge.
+ *  \param coord0: The XY point being shaded, outside the window.
+ *  \param center: The XY center of the corner roundness (on a straight edge: `radius` inside the edge).
+ *  \param lightAlpha: The configured alpha of the outer outline at this point.
+ *  \return The alpha to use.
+ */
+float adaptiveOuterOutlineAlpha(vec2 coord0, vec2 center, float lightAlpha)
+{
+    if (abs(outerOutlineDarkAlpha - outerOutlineColor1.a) < 0.002) {
+        return lightAlpha; // not adapting (both alphas are the same): skip the texture lookup
+    }
+
+    // sample the window contents 1.5px inside its edge, on the line from the corner center to this point
+    vec2  ray       = coord0 - center;
+    float len       = length(ray);
+    vec2  inside    = len > 0.0 ? center + ray * ((radius - 1.5) / len) : center;
+    vec4  contents  = texture2D(sampler, pixel_to_tex(inside));
+    vec3  rgb       = contents.a > 0.0 ? contents.rgb / contents.a : vec3(0.0);
+    float luminance = clamp(dot(rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+
+    // keep the configured alpha's relation to its gradient: scale the dark alpha the same way
+    float darkAlpha = outerOutlineColor1.a > 0.0 ? outerOutlineDarkAlpha * lightAlpha / outerOutlineColor1.a
+                                                 : outerOutlineDarkAlpha;
+    return mix(clamp(darkAlpha, 0.0, 1.0), lightAlpha, luminance);
+}
+
+/*
  *  \brief This function is used to choose the pixel color based on its distance to the center input.
  *  \param coord0: The XY point
  *  \param tex: The RGBA color of the pixel in XY
@@ -69,6 +99,9 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     vec2  secondOutlineStart   = start + (outlineThickness + secondOutlineThickness) * angle_vector * corner_length;
     vec2  outerOutlineEnd      = start - outerOutlineThickness * angle_vector * corner_length;
     float distance_from_center = shape_distance(coord0, roundness_center, radius);
+    if (hasOuterOutline() && distance_from_center > radius - 0.5) {
+        outerOutlineColor.a = adaptiveOuterOutlineAlpha(coord0, roundness_center, outerOutlineColor.a);
+    }
     bool  inOutlineZone =
             (hasPrimaryOutline() && outlineThickness >= radius && is_within(coord0, outlineStart, start)) ||
             (hasSecondOutline() && outlineThickness + secondOutlineThickness >= radius &&

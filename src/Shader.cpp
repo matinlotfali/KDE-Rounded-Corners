@@ -89,6 +89,7 @@ ShapeCorners::Shader::Shader()
     m_shader_outerOutlineColor2     = m_shader->uniformLocation("outerOutlineColor2");
     m_shader_outerOutlineAngle      = m_shader->uniformLocation("outerOutlineAngle");
     m_shader_outerOutlineThickness  = m_shader->uniformLocation("outerOutlineThickness");
+    m_shader_outerOutlineDarkAlpha  = m_shader->uniformLocation("outerOutlineDarkAlpha");
     m_shader_front                  = m_shader->uniformLocation("front");
     qInfo() << "ShapeCorners: shaders loaded.";
 }
@@ -161,6 +162,7 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
         m_shader->setUniform(m_shader_outerOutlineColor1, outerOutline.color1.toQColor());
         m_shader->setUniform(m_shader_outerOutlineColor2, outerOutline.color2.toQColor());
         m_shader->setUniform(m_shader_outerOutlineAngle, outerOutline.angle);
+        m_shader->setUniform(m_shader_outerOutlineDarkAlpha, outerOutline.darkAlpha / FloatColor::MAX_CHANNEL_VALUE);
     } else {
         const QColor transparent(0, 0, 0, 0);
         m_shader->setUniform(m_shader_outlineColor1, transparent);
@@ -172,6 +174,7 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
         m_shader->setUniform(m_shader_outerOutlineColor1, transparent);
         m_shader->setUniform(m_shader_outerOutlineColor2, transparent);
         m_shader->setUniform(m_shader_outerOutlineAngle, 0.0F);
+        m_shader->setUniform(m_shader_outerOutlineDarkAlpha, 0.0F);
     }
 }
 

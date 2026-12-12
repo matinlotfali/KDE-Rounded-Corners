@@ -19,6 +19,8 @@ uniform vec4  outerOutlineColor1;     // The RGBA of the outer outline's first g
 uniform vec4  outerOutlineColor2;     // The RGBA of the outer outline's second gradient stop.
 uniform float outerOutlineAngle;      // The outer outline gradient angle in degrees.
 uniform float outerOutlineThickness;  // The thickness of the outer outline in pixels specified in settings.
+uniform float outerOutlineDarkAlpha;  // The outer outline's alpha next to dark window contents. Equals
+                                      // outerOutlineColor1.a when the outline does not adapt to the contents.
 
 #ifdef HAS_POSITION0
 bool yInverted = true; /* Whether `texcoord0.y` grows downward from the top edge of the offscreen
@@ -50,4 +52,7 @@ vec2 pixel_to_tex(vec2 pixelcoord)
 bool hasExpandedSize() { return windowTopLeft.x >= 1.0 && windowTopLeft.y >= 1.0; }
 bool hasPrimaryOutline() { return outlineColor1.a > 0.0 && outlineThickness > 0.0; }
 bool hasSecondOutline() { return secondOutlineColor1.a > 0.0 && secondOutlineThickness > 0.0; }
-bool hasOuterOutline() { return hasExpandedSize() && outerOutlineColor1.a > 0.0 && outerOutlineThickness > 0.0; }
+bool hasOuterOutline()
+{
+    return hasExpandedSize() && (outerOutlineColor1.a > 0.0 || outerOutlineDarkAlpha > 0.0) && outerOutlineThickness > 0.0;
+}

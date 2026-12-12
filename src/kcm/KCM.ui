@@ -2169,6 +2169,68 @@
                      </property>
                     </widget>
                    </item>
+                   <item row="7" column="0" colspan="2">
+                    <widget class="QCheckBox" name="kcfg_ActiveOuterOutlineAdaptive">
+                     <property name="toolTip">
+                      <string>Use a different transparency next to dark window contents. A dark outline that suits light windows is lighter than a dark window and makes its edge look soft.</string>
+                     </property>
+                     <property name="text">
+                      <string>Adapt to Window Brightness</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="8" column="0">
+                    <widget class="QLabel" name="label_ActiveOuterOutlineDarkAlpha">
+                     <property name="text">
+                      <string>Transparency on Dark Windows</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="8" column="1">
+                    <widget class="KGradientSelector" name="kcfg_ActiveOuterOutlineDarkAlpha">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>30</width>
+                       <height>30</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>16777215</width>
+                       <height>30</height>
+                      </size>
+                     </property>
+                     <property name="maxValue" stdset="0">
+                      <number>255</number>
+                     </property>
+                     <property name="indent">
+                      <bool>true</bool>
+                     </property>
+                     <property name="arrowDirection">
+                      <enum>Qt::ArrowType::UpArrow</enum>
+                     </property>
+                     <property name="firstColor">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
+                     </property>
+                     <property name="secondColor">
+                      <color>
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
+                     </property>
+                    </widget>
+                   </item>
                   </layout>
                  </item>
                 </layout>
@@ -2430,6 +2492,68 @@
                      </property>
                      <property name="wrapping">
                       <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="7" column="0" colspan="2">
+                    <widget class="QCheckBox" name="kcfg_InactiveOuterOutlineAdaptive">
+                     <property name="toolTip">
+                      <string>Use a different transparency next to dark window contents. A dark outline that suits light windows is lighter than a dark window and makes its edge look soft.</string>
+                     </property>
+                     <property name="text">
+                      <string>Adapt to Window Brightness</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="8" column="0">
+                    <widget class="QLabel" name="label_InactiveOuterOutlineDarkAlpha">
+                     <property name="text">
+                      <string>Transparency on Dark Windows</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="8" column="1">
+                    <widget class="KGradientSelector" name="kcfg_InactiveOuterOutlineDarkAlpha">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>30</width>
+                       <height>30</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>16777215</width>
+                       <height>30</height>
+                      </size>
+                     </property>
+                     <property name="maxValue" stdset="0">
+                      <number>255</number>
+                     </property>
+                     <property name="indent">
+                      <bool>true</bool>
+                     </property>
+                     <property name="arrowDirection">
+                      <enum>Qt::ArrowType::UpArrow</enum>
+                     </property>
+                     <property name="firstColor">
+                      <color alpha="0">
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
+                     </property>
+                     <property name="secondColor">
+                      <color>
+                       <red>0</red>
+                       <green>0</green>
+                       <blue>0</blue>
+                      </color>
                      </property>
                     </widget>
                    </item>

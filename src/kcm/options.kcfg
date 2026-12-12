@@ -292,6 +292,24 @@
             <min>0</min>
             <max>360</max>
         </entry>
+        <!-- Adapt the outer outline's transparency to the window contents next to it:
+             the regular alpha is used next to bright contents, the dark alpha next to dark ones. -->
+        <entry name="ActiveOuterOutlineAdaptive" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="InactiveOuterOutlineAdaptive" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="ActiveOuterOutlineDarkAlpha" type="Int">
+            <default>255</default>
+            <min>0</min>
+            <max>255</max>
+        </entry>
+        <entry name="InactiveOuterOutlineDarkAlpha" type="Int">
+            <default>255</default>
+            <min>0</min>
+            <max>255</max>
+        </entry>
 
         <!-- Inclusion and Exclusion Options -->
 
