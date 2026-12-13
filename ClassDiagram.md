@@ -1,5 +1,12 @@
 # KDE-Rounded-Corners Class Diagram
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    curve: step
+  
+---
 classDiagram
     direction LR
     
@@ -9,13 +16,7 @@ classDiagram
         }
         
         class EffectWindow {
-            frameGeometry
-            expandedGeometry
-            screen
-            windowClass
-            windowType
             addRepaintFull()
-            windowFrameGeometryChanged()
         }
         
         class OffscreenEffect {
@@ -24,13 +25,10 @@ classDiagram
         }
         
         class GLShader {
-            isValid()
-            uniformLocation()
             setUniform()
         }
         
         class ShaderManager {
-            generateShaderFromFile()
             pushShader()
             popShader()
         }
@@ -95,14 +93,6 @@ classDiagram
             outerOutline: OutlineConfig
             activeWindowConfig()$
             inactiveWindowConfig()$
-            operator+()
-            operator-()
-            operator*()
-            operator/()
-            operator!()
-            operator+=()
-            round()
-            clamp()
         }
 
         class OutlineConfig {
@@ -110,14 +100,6 @@ classDiagram
             angle: float
             color1: FloatColor
             color2: FloatColor
-            operator+()
-            operator-()
-            operator*()
-            operator/()
-            operator!()
-            operator+=()
-            round()
-            clamp()
         }
         
         class Window {
@@ -148,16 +130,8 @@ classDiagram
             g: float
             b: float
             a: float
-            operator-(other: FloatColor)
-            operator+(other: FloatColor)
-            operator+=(other: FloatColor)
-            operator*(scalar: float)
-            operator/(scalar: float)
-            operator!()
             toQColor()
             toString()
-            round()
-            clamp()
         }
 
         class TileChecker {
@@ -195,9 +169,9 @@ classDiagram
             DisableRoundTile: Bool
             DisableRoundMaximize: Bool
         }
-    }
 
-    note for Config "Generated from src/kcm/options.kcfg. The effect builds its own singleton copy, which the effect classes read."
+        note for Config "Generated from src/kcm/options.kcfg.\nThe effect builds its own singleton copy, which the effect classes read."
+    }
     
     KWinEffect <|-- OffscreenEffect: Inherits
     ShaderManager *-- GLShader: Contains
@@ -208,17 +182,17 @@ classDiagram
     Effect *-- Animation: Owns
     Effect *-- Shader: Owns
     Effect *-- WindowManager: Owns
+    Animation ..> WindowConfig: Uses
+    Animation ..> Window: Uses
     Shader *-- GLShader: Owns
     Shader ..> Window: Uses
     Shader ..> ShaderManager: Uses
-    Animation ..> WindowConfig: Uses
-    Animation ..> Window: Uses
     Window --> EffectWindow: Manages
     Window *-- WindowConfig: currentConfig
+    Config <.. WindowConfig: Uses
     Window ..> Config: Uses
     WindowConfig *-- OutlineConfig: Contains
     OutlineConfig *-- FloatColor: Contains
-    WindowConfig ..> Config: Uses
     WindowManager *-- Window: Contains
     WindowManager ..> TileChecker: Uses
     TileChecker ..> Window: Marks isTiled
@@ -227,5 +201,5 @@ classDiagram
     
     KCModule <|-- KCM: Inherits
     KCM *-- Config: Manages
-    KCM ..> QDBusConnection: Reads window titles, reloads effect
+    KCM ..> QDBusConnection: Gets titles, reloads
 ```

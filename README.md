@@ -237,6 +237,8 @@ sudo make uninstall
 rm -f ~/.config/autostart/test-install-kde-rounded-corners.desktop
 ```
 
+The `load.sh` and `unload.sh` scripts tell KWin to reconfigure through `qdbus6`, `qdbus-qt6` or `qdbus`, so one of those commands must be installed.
+
 ## How to auto-install after KWin update
 
 After each KWin package update, the effect becomes incompatible. So it won't load without a rebuild.
@@ -254,7 +256,8 @@ If it is incompatible, the script will automatically rebuild and reinstall the e
 
 > [!NOTE]
 > The script shows its dialogs with `kdialog`, so install the `kdialog` package first.
-> It also reinstalls into `/usr` with `sudo`, so it does not work with the KDE Linux build above.
+> The progress bar in those dialogs updates through `qdbus6`, `qdbus-qt6` or `qdbus`, so install one of those too.
+> The script also reinstalls into `/usr` with `sudo`, so it does not work with the KDE Linux build above.
 
 ## How to adjust its settings
 
