@@ -57,6 +57,7 @@ classDiagram
             m_shaderManager
             m_windowManager
             m_animation
+            +postPaintScreen()
             +prePaintWindow()
             +drawWindow()
             windowAdded()
@@ -65,7 +66,7 @@ classDiagram
         class Animation {
             -currentActiveWindow: QPointer~Window~
             -lastActiveWindow: QPointer~Window~
-            -setActiveWindowChanged(window: Window*)
+            +setActiveWindowChanged(window: Window*)
             +Animation()
             +update(window: Window&)
         }

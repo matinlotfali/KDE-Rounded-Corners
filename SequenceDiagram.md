@@ -3,6 +3,12 @@
 ## prePaintWindow()
 
 ```mermaid
+---
+config:
+  sequence:
+    boxMargin: 20
+    actorMargin: 70
+---
 sequenceDiagram
     Box KWin
         participant KWin
@@ -25,23 +31,30 @@ sequenceDiagram
         WindowConfig-->>-Animation: configs
         Note over Animation: calculates<br>animation
         Animation-)Window: set currentConfig
-        Animation-->>-Effect: done
+        Animation-->>-Effect:
         alt window is animating
             Effect-)EffectWindow: addRepaintFull()
         end
         Note over Effect: adjusts WindowPrePaintData<br>for round corners
         Effect->>+OffscreenEffect: OffscreenEffect::<br>prePaintWindow()
-        OffscreenEffect-->>-Effect: done
-        Effect-->>-KWin: done prePaint
+        OffscreenEffect-->>-Effect:
+        Effect-->>-KWin:
     end
 ```
 
 ## drawWindow()
 
 ```mermaid
+---
+config:
+  sequence:
+    boxMargin: 20
+    actorMargin: 70
+---
 sequenceDiagram
     Box KWin
         participant KWin
+        participant EffectWindow
         participant ShaderManager
         participant OffscreenEffect
     end
@@ -65,20 +78,23 @@ sequenceDiagram
             WindowConfig-->>-Shader: values
             Shader-)ShaderManager: pushShader()
             Shader->>+frag: setUniform()
-            frag-->>-Shader: done
-            Shader-->>-Effect: done
+            frag-->>-Shader:
+            Shader-->>-Effect:
             Effect->>+OffscreenEffect: OffscreenEffect::<br>drawWindow()
             OffscreenEffect->>+ShaderManager: render window
             par parallel render each pixel
                 ShaderManager->>+frag: render shader
-                frag-->>-ShaderManager: done
+                frag-->>-ShaderManager:
             end
-            ShaderManager-->>-OffscreenEffect: done
-            OffscreenEffect-->>-Effect: done
+            ShaderManager-->>-OffscreenEffect:
+            OffscreenEffect-->>-Effect:
             Effect->>+Shader: Unbind()
             Shader-)ShaderManager: popShader()
-            Shader-->>-Effect: done
-            Effect-->>-KWin: done draw
+            Shader-->>-Effect:
+            Effect-->>-KWin:
         end
+        KWin->>+Effect: postPaintScreen()
+        Effect-)EffectWindow: addRepaintFull()<br>for each animating window
+        Effect-->>-KWin:
     end
 ```
