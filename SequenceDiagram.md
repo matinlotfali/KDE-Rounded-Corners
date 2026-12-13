@@ -1,18 +1,23 @@
 # KDE-Rounded-Corners Sequence Diagram
 
+## prePaintWindow()
+
 ```mermaid
+---
+config:
+  sequence:
+    boxMargin: 20
+    actorMargin: 70
+---
 sequenceDiagram
-    Box beige KWin
+    Box KWin
         participant KWin
         participant EffectWindow
-        participant ShaderManager
         participant OffscreenEffect
     end
-    Box kwin4_shapecorners_effect
+    Box kwin4_effect_shapecorners
         participant Effect
         participant WindowManager
-        participant Shader
-        participant shapecorners.frag
         participant Animation
         participant Window
         participant WindowConfig
@@ -22,46 +27,74 @@ sequenceDiagram
         KWin->>+Effect: prePaintWindow()
         Effect->>WindowManager: findWindow()
         Effect->>+Animation: update()
-        Animation->>Window: read WindowConfig
-        Window->>+WindowConfig:
-        WindowConfig-->>-Animation: values
+        Animation->>+WindowConfig: activeWindowConfig()<br>inactiveWindowConfig()
+        WindowConfig-->>-Animation: configs
         Note over Animation: calculates<br>animation
-        Animation-)Window: set WindowConfig
-        alt animation not finished
-            Animation-)EffectWindow: addFullRepaint()
+        Animation-)Window: set currentConfig
+        Animation-->>-Effect:
+        alt window is animating
+            Effect-)EffectWindow: addRepaintFull()
         end
-        Animation-->>-Effect: done
-        alt window has round corners
-            Effect-)EffectWindow: add paint / remove opaque / set translucent
-        end
+        Note over Effect: adjusts WindowPrePaintData<br>for round corners
         Effect->>+OffscreenEffect: OffscreenEffect::<br>prePaintWindow()
-        EffectWindow-->>OffscreenEffect: notifies painting parameters 
-        OffscreenEffect-->>-Effect: done
-        Effect-->>-KWin: done prePaint
-        
+        OffscreenEffect-->>-Effect:
+        Effect-->>-KWin:
+    end
+```
+
+## drawWindow()
+
+```mermaid
+---
+config:
+  sequence:
+    boxMargin: 20
+    actorMargin: 70
+---
+sequenceDiagram
+    Box KWin
+        participant KWin
+        participant EffectWindow
+        participant ShaderManager
+        participant OffscreenEffect
+    end
+    Box kwin4_effect_shapecorners
+        participant Effect
+        participant WindowManager
+        participant Shader
+        participant frag as shapecorners(_core).frag
+        participant Window
+        participant WindowConfig
+    end
+
+    loop approximately 60 frames per second
         alt if painting is required
             KWin->>+Effect: drawWindow()
             Effect->>WindowManager: findWindow()
-            Effect->>+Shader: Bind()
+            Effect-)OffscreenEffect: redirect()<br>setShader()
+            Effect->>+Shader: Bind(window, scale)
             Shader->>Window: read WindowConfig
             Window->>+WindowConfig:
             WindowConfig-->>-Shader: values
-            Shader->>+shapecorners.frag: setUniform()
-            shapecorners.frag-->>-Shader: done
             Shader-)ShaderManager: pushShader()
-            Shader-->>-Effect: done
+            Shader->>+frag: setUniform()
+            frag-->>-Shader:
+            Shader-->>-Effect:
             Effect->>+OffscreenEffect: OffscreenEffect::<br>drawWindow()
             OffscreenEffect->>+ShaderManager: render window
             par parallel render each pixel
-                ShaderManager->>+shapecorners.frag: render shader
-                shapecorners.frag-->>-ShaderManager: done
+                ShaderManager->>+frag: render shader
+                frag-->>-ShaderManager:
             end
-            ShaderManager-->>-OffscreenEffect: done
-            OffscreenEffect-->>-Effect: done
+            ShaderManager-->>-OffscreenEffect:
+            OffscreenEffect-->>-Effect:
             Effect->>+Shader: Unbind()
             Shader-)ShaderManager: popShader()
-            Shader-->>-Effect: done
-            Effect-->>-KWin: done draw
+            Shader-->>-Effect:
+            Effect-->>-KWin:
         end
+        KWin->>+Effect: postPaintScreen()
+        Effect-)EffectWindow: addRepaintFull()<br>for each animating window
+        Effect-->>-KWin:
     end
 ```

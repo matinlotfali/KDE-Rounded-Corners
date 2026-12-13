@@ -1,5 +1,12 @@
 # KDE-Rounded-Corners Class Diagram
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    curve: step
+  
+---
 classDiagram
     direction LR
     
@@ -9,13 +16,7 @@ classDiagram
         }
         
         class EffectWindow {
-            frameGeometry
-            expandedGeometry
-            screen
-            windowClass
-            windowType
             addRepaintFull()
-            windowFrameGeometryChanged()
         }
         
         class OffscreenEffect {
@@ -24,13 +25,10 @@ classDiagram
         }
         
         class GLShader {
-            isValid()
-            uniformLocation()
             setUniform()
         }
         
         class ShaderManager {
-            generateShaderFromFile()
             pushShader()
             popShader()
         }
@@ -45,19 +43,21 @@ classDiagram
         }
     }
     
-    namespace KConfig {
+    namespace KCMUtils {
         class KCModule {
-            widget: QWidget
+            +widget()
             +defaults()
             +load()
             +save()
         }
     }
     
-    namespace kwin4_shapecorners_effect {
+    namespace kwin4_effect_shapecorners {
         class Effect {
             m_shaderManager
             m_windowManager
+            m_animation
+            +postPaintScreen()
             +prePaintWindow()
             +drawWindow()
             windowAdded()
@@ -66,7 +66,7 @@ classDiagram
         class Animation {
             -currentActiveWindow: QPointer~Window~
             -lastActiveWindow: QPointer~Window~
-            -setActiveWindowChanged(window: Window*)
+            +setActiveWindowChanged(window: Window*)
             +Animation()
             +update(window: Window&)
         }
@@ -75,8 +75,7 @@ classDiagram
             -m_managed: WindowList
             -m_menuBars: MenuBarList
             -registerDBus()
-            -getRegionWithoutMenus()
-            -checkTiled()
+            -checkTiled()$
             -checkMaximized()
             -windowRemoved()
             -windowResized()
@@ -93,16 +92,8 @@ classDiagram
             outline: OutlineConfig
             secondOutline: OutlineConfig
             outerOutline: OutlineConfig
-            activeWindowConfig()
-            inactiveWindowConfig()
-            operator+()
-            operator-()
-            operator*()
-            operator/()
-            operator!()
-            operator+=()
-            round()
-            clamp()
+            activeWindowConfig()$
+            inactiveWindowConfig()$
         }
 
         class OutlineConfig {
@@ -110,17 +101,10 @@ classDiagram
             angle: float
             color1: FloatColor
             color2: FloatColor
-            operator+()
-            operator-()
-            operator*()
-            operator/()
-            operator!()
-            operator+=()
-            round()
-            clamp()
         }
         
         class Window {
+            currentConfig: WindowConfig
             isTiled: bool
             isMaximized: bool
             -isIncluded: bool
@@ -139,7 +123,7 @@ classDiagram
             IsValid()
             GetShader()
             Bind()
-            UnBind()
+            Unbind()
         }
         
         class FloatColor {
@@ -147,22 +131,22 @@ classDiagram
             g: float
             b: float
             a: float
-            operator-(other: FloatColor)
-            operator+(other: FloatColor)
-            operator+=(other: FloatColor)
-            operator*(scalar: float)
-            operator/(scalar: float)
-            operator!()
             toQColor()
             toString()
-            round()
-            clamp()
+        }
+
+        class TileChecker {
+            -screen_end: double
+            -gap: double
+            +clearTiles()$
+            +checkTiles(screen_rect: QRectF)
+            -checkTiled_Recursive()
         }
     }
     
-    namespace kwin4_shapecorners_config {
+    namespace kwin_shapecorners_config {
         class KCM {
-            ui: UI::Form
+            -ui: shared_ptr~Ui::Form~
             +defaults()
             +load()
             +save()
@@ -186,6 +170,8 @@ classDiagram
             DisableRoundTile: Bool
             DisableRoundMaximize: Bool
         }
+
+        note for Config "Generated from src/kcm/options.kcfg.\nThe effect builds its own singleton copy, which the effect classes read."
     }
     
     KWinEffect <|-- OffscreenEffect: Inherits
@@ -194,24 +180,27 @@ classDiagram
     OffscreenEffect ..> ShaderManager: Uses
 
     OffscreenEffect <|-- Effect: Inherits
-    Effect ..> Animation: Has
-    Effect --> Shader: Has
-    Effect --> WindowManager: Has
-    Shader --> GLShader: Has
+    Effect *-- Animation: Owns
+    Effect *-- Shader: Owns
+    Effect *-- WindowManager: Owns
+    Animation ..> WindowConfig: Uses
+    Animation ..> Window: Uses
+    Shader *-- GLShader: Owns
     Shader ..> Window: Uses
     Shader ..> ShaderManager: Uses
-    Animation --> WindowConfig: Has
-    Animation ..> Window: Uses
     Window --> EffectWindow: Manages
-    Window ..> WindowConfig: Uses
+    Window *-- WindowConfig: currentConfig
+    Config <.. WindowConfig: Uses
     Window ..> Config: Uses
-    WindowConfig o-- OutlineConfig: Contains
-    OutlineConfig o-- FloatColor: Contains
-    WindowConfig ..> Config: Uses
-    WindowManager o-- Window: Contains
+    WindowConfig *-- OutlineConfig: Contains
+    OutlineConfig *-- FloatColor: Contains
+    WindowManager *-- Window: Contains
+    WindowManager ..> TileChecker: Uses
+    TileChecker ..> Window: Marks isTiled
     QDBusConnection <.. WindowManager: Registers
+    Effect ..> QDBusConnection: Sends reloadConfig
     
     KCModule <|-- KCM: Inherits
-    KCM --> Config: Manages
-    KCM ..> QDBusConnection: Reads
+    KCM *-- Config: Manages
+    KCM ..> QDBusConnection: Gets titles, reloads
 ```
