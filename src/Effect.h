@@ -72,6 +72,11 @@ namespace ShapeCorners
         void reconfigure(ReconfigureFlags flags) override;
 
         /**
+         * @brief Schedules the next frame for windows with ongoing animations.
+         */
+        void postPaintScreen() override;
+
+        /**
          * @brief Prepares a window for painting.
          * @param w The effect window.
          * @param data The window pre-paint data.

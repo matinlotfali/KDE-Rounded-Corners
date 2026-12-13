@@ -157,9 +157,10 @@ debsign -k"${GPG_KEY_ID}" "$CHANGES_FILE"
 # fails on Ubuntu 24.04's GPG 2.4 with "SignatureVerifyError: 0" even when the
 # signature is valid. Launchpad re-verifies the signature on its end.
 # Launchpad's FTP intermittently rejects uploads with transient errors, so retry
-# a few times. dput only writes its .upload log on success, so a failed attempt
-# can be retried without -f.
-MAX_ATTEMPTS=3
+# with a wait that doubles after each failure. A failed attempt can be retried
+# without -f, because dput only writes its .upload log on success.
+MAX_ATTEMPTS=5
+DELAY=30
 for attempt in $(seq 1 $MAX_ATTEMPTS); do
     if dput -u "$PPA" "$CHANGES_FILE"; then
         break
@@ -168,8 +169,9 @@ for attempt in $(seq 1 $MAX_ATTEMPTS); do
         echo "Upload failed after ${MAX_ATTEMPTS} attempts."
         exit 1
     fi
-    echo "Upload attempt ${attempt} failed. Retrying in 30 seconds..."
-    sleep 30
+    echo "Upload attempt ${attempt} failed. Retrying in ${DELAY} seconds..."
+    sleep "$DELAY"
+    DELAY=$((DELAY * 2))
 done
 
 echo "Upload complete!"

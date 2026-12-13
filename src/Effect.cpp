@@ -25,7 +25,9 @@
 #include <core/renderviewport.h>
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
+#include <kconfig_version.h>
 #include <opengl/glutils.h>
+#include <ranges>
 #include "Animation.h"
 #include "Config.h"
 #include "Window.h"
@@ -74,7 +76,11 @@ void ShapeCorners::Effect::WriteBreezeConfig(bool set_disabled)
     cfgGroup.writeEntry(keyOutlineIntensity, valueOutlineIntensity);
     cfgGroup.writeEntry(keyRoundedCorners, valueRoundedCorners);
     cfgGroup.writeEntry(keyOutlineEnabled, valueOutlineEnabled);
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    cfg->syncNow();
+#else
     cfg->sync();
+#endif
 
     QDBusConnection::sessionBus().send(QDBusMessage::createSignal(
             QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reloadConfig")));
@@ -94,6 +100,12 @@ ShapeCorners::Effect::Effect()
         m_windowManager = std::make_unique<WindowManager>();
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
+        // Focus transitions start even when both clients are idle.
+        connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, [this](KWin::EffectWindow *kwindow) {
+            auto *const window = m_windowManager->findWindow(kwindow);
+            m_animation->setActiveWindowChanged(window);
+        });
+        m_animation->setActiveWindowChanged(m_windowManager->findWindow(KWin::effects->activeWindow()));
     }
 }
 
@@ -202,6 +214,17 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
 #endif // KWIN_EFFECT_API_VERSION >= 237
 }
 
+void ShapeCorners::Effect::postPaintScreen()
+{
+    KWin::effects->postPaintScreen();
+    // Focus transitions continue without client content updates.
+    for (const auto &window: m_windowManager->getWindows() | std::views::values) {
+        if (window->isAnimating && window->hasEffect(false)) {
+            window->w->addRepaintFull();
+        }
+    }
+}
+
 bool ShapeCorners::Effect::supported()
 {
     // The effect is supported if OpenGL compositing is enabled.
@@ -271,5 +294,11 @@ void ShapeCorners::Effect::windowAdded(KWin::EffectWindow *kwindow)
         // Redirect the window and set the shader if it was successfully added.
         redirect(kwindow);
         setShader(kwindow, m_shaderManager.GetShader().get());
+
+        // Windows that KWin activates before adding them start their focus transition here.
+        auto *const window = m_windowManager->findWindow(kwindow);
+        if (window->isActive()) {
+            m_animation->setActiveWindowChanged(window);
+        }
     }
 }
