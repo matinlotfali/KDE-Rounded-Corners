@@ -31,7 +31,7 @@ jobs:
     - name: Check out repository
       uses: actions/checkout@v7
 
-    - name: Refresh Fedora Packages
+    - name: Refresh Packages
       run: zypper ref
       continue-on-error: true
 
