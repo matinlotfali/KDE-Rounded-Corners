@@ -2172,7 +2172,7 @@
                    <item row="7" column="0" colspan="2">
                     <widget class="QCheckBox" name="kcfg_ActiveOuterOutlineAdaptive">
                      <property name="toolTip">
-                      <string>Use a different transparency next to dark window contents. A dark outline that suits light windows is lighter than a dark window and makes its edge look soft.</string>
+                      <string>Use a different transparency around dark windows, judged by the contents along the window's edges. A dark outline that suits light windows is lighter than a dark window and makes its edge look soft.</string>
                      </property>
                      <property name="text">
                       <string>Adapt to Window Brightness</string>
@@ -2498,7 +2498,7 @@
                    <item row="7" column="0" colspan="2">
                     <widget class="QCheckBox" name="kcfg_InactiveOuterOutlineAdaptive">
                      <property name="toolTip">
-                      <string>Use a different transparency next to dark window contents. A dark outline that suits light windows is lighter than a dark window and makes its edge look soft.</string>
+                      <string>Use a different transparency around dark windows, judged by the contents along the window's edges. A dark outline that suits light windows is lighter than a dark window and makes its edge look soft.</string>
                      </property>
                      <property name="text">
                       <string>Adapt to Window Brightness</string>

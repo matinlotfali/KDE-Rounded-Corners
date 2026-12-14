@@ -19,7 +19,7 @@ uniform vec4  outerOutlineColor1;     // The RGBA of the outer outline's first g
 uniform vec4  outerOutlineColor2;     // The RGBA of the outer outline's second gradient stop.
 uniform float outerOutlineAngle;      // The outer outline gradient angle in degrees.
 uniform float outerOutlineThickness;  // The thickness of the outer outline in pixels specified in settings.
-uniform float outerOutlineDarkAlpha;  // The outer outline's alpha next to dark window contents. Equals
+uniform float outerOutlineDarkAlpha;  // The outer outline's alpha around dark windows. Equals
                                       // outerOutlineColor1.a when the outline does not adapt to the contents.
 
 #ifdef HAS_POSITION0

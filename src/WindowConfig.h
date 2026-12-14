@@ -42,7 +42,7 @@ namespace ShapeCorners
         FloatColor color2;
 
         /**
-         * @brief The alpha [0, 255] used next to dark window contents. It equals color1's alpha
+         * @brief The alpha [0, 255] used around dark windows. It equals color1's alpha
          *        when the outline does not adapt to the window contents.
          */
         float darkAlpha{};

@@ -195,7 +195,7 @@ namespace ShapeCorners
 
         /**
          * \brief Reference to `uniform float outerOutlineDarkAlpha;`
-         * \note  The outer outline's alpha next to dark window contents, in [0, 1].
+         * \note  The outer outline's alpha around dark windows, in [0, 1].
          */
         int m_shader_outerOutlineDarkAlpha = 0;
 

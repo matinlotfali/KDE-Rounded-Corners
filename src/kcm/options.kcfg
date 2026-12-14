@@ -292,8 +292,8 @@
             <min>0</min>
             <max>360</max>
         </entry>
-        <!-- Adapt the outer outline's transparency to the window contents next to it:
-             the regular alpha is used next to bright contents, the dark alpha next to dark ones. -->
+        <!-- Adapt the outer outline's transparency to the window contents along its edges:
+             the regular alpha is used around bright windows, the dark alpha around dark ones. -->
         <entry name="ActiveOuterOutlineAdaptive" type="Bool">
             <default>false</default>
         </entry>
