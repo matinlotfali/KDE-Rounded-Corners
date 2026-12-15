@@ -156,19 +156,68 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     return mix(coord_shadowColor, tex, antialiasing);
 }
 
-vec4 run(vec2 texcoord0, vec4 tex)
+const int cornerFillSamples = 8; // Samples towards the corner center for `fillOwnCorner()`.
+
+/*
+ *  \brief Fills the corner of a window that rounds its own corners with a larger radius than this effect, like
+ *         a client-side decorated window (Chromium and Electron apps draw their own frame). Between the app's
+ *         corner and this effect's corner the app leaves its own shadow or nothing, which would show as a gap
+ *         between the window and its outline. Such a pixel takes the window contents further inside the corner,
+ *         on the way to the corner center, wherever those are more opaque. A translucent window has the same
+ *         alpha further inside, so it stays as it is.
+ *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
+ *  \param tex: The RGBA color of the pixel, premultiplied.
+ *  \return The RGBA color to use instead of tex.
+ */
+vec4 fillOwnCorner(vec2 coord0, vec4 tex)
 {
-    if (tex.a == 0.0) {
+    if (!is_within(coord0, vec2(0.0), windowSize)) {
+        return tex; // the shadow
+    }
+
+    // only in the corners, where the corner center is off in both directions, and inside this effect's corner
+    vec2 center = clamp(coord0, vec2(radius), windowSize - vec2(radius));
+    vec2 offset = center - coord0;
+    if (abs(offset.x) < 0.5 || abs(offset.y) < 0.5 || shape_distance(coord0, center, radius) > radius + 0.5) {
         return tex;
     }
 
-    float r = max(radius, outlineThickness);
+    // the most opaque contents on the way to the corner center, stopping at the first opaque ones
+    vec4 inner = tex;
+    for (int i = 1; i <= cornerFillSamples; ++i) {
+        vec4 contents = texture2D(sampler, pixel_to_tex(coord0 + offset * (float(i) / float(cornerFillSamples))));
+        if (contents.a > inner.a) {
+            inner = contents;
+        }
+        if (inner.a > 0.996) {
+            break;
+        }
+    }
+    if (inner.a <= tex.a + 0.004) {
+        return tex;
+    }
 
+    // the pixel over the inner contents, up to their alpha: plainly over them where they are opaque
+    return tex + inner * (1.0 - tex.a / inner.a);
+}
+
+vec4 run(vec2 texcoord0, vec4 tex)
+{
     /* Since `texcoord0` is ranging from {0.0, 0.0} to {1.0, 1.0} is not pixel intuitive,
      * I am changing the range to become from {0.0, 0.0} to {width, height}
      * in a way that {0,0} is the top-left of the window and not its shadow.
      * This means areas with negative numbers and areas beyond windowSize is considered part of the shadow. */
     vec2 coord0 = tex_to_pixel(texcoord0);
+
+    if (tex.a < 1.0) {
+        tex = fillOwnCorner(coord0, tex);
+    }
+
+    if (tex.a == 0.0) {
+        return tex;
+    }
+
+    float r = max(radius, outlineThickness);
 
     vec4 coord_shadowColor = getShadow(coord0, r, tex);
 
