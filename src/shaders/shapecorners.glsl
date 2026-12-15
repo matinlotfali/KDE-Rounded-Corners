@@ -1,4 +1,5 @@
 #include "shapecorners_shadows.glsl"
+#include "effects.glsl"
 
 bool is_within(float point, float a, float b) { return (point >= min(a, b) && point <= max(a, b)); }
 bool is_within(vec2 point, vec2 corner_a, vec2 corner_b)
@@ -156,7 +157,7 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     return mix(coord_shadowColor, tex, antialiasing);
 }
 
-vec4 run(vec2 texcoord0, vec4 tex)
+vec4 shape_window(vec2 texcoord0, vec4 tex)
 {
     if (tex.a == 0.0) {
         return tex;
@@ -208,4 +209,11 @@ vec4 run(vec2 texcoord0, vec4 tex)
         // For section x, the tex is not changing
     }
     return tex;
+}
+
+vec4 run(vec2 texcoord0, vec4 tex)
+{
+    // Round the corners, draw the outlines and the shadow first, then draw the animated effect over the result.
+    vec4 shaped = shape_window(texcoord0, tex);
+    return apply_effect(tex_to_pixel(texcoord0), shaped);
 }

@@ -293,6 +293,53 @@
             <max>360</max>
         </entry>
 
+        <!-- Animated Effect Options -->
+
+        <!-- 0 = None, 1 = Pulse, 2 = Flame, 3 = Rainbow, 4 = Chase, 5 = Aurora, 6 = Electric, 7 = Neon -->
+        <entry name="EffectType" type="UInt">
+            <default>0</default>
+            <min>0</min>
+            <max>7</max>
+        </entry>
+        <entry name="EffectColor" type="Color">
+            <default>255,90,0</default>
+        </entry>
+        <entry name="EffectColor2" type="Color">
+            <default>255,210,60</default>
+        </entry>
+        <entry name="EffectSpeed" type="Double">
+            <default>1</default>
+            <min>0.1</min>
+            <max>5</max>
+        </entry>
+        <entry name="EffectGlowSize" type="UInt">
+            <default>24</default>
+            <min>0</min>
+            <max>200</max>
+        </entry>
+        <entry name="EffectThickness" type="Double">
+            <default>2</default>
+            <min>0</min>
+            <max>20</max>
+        </entry>
+        <entry name="EffectIntensity" type="Double">
+            <default>0.85</default>
+            <min>0</min>
+            <max>1</max>
+        </entry>
+        <entry name="EffectActiveOnly" type="Bool">
+            <default>true</default>
+        </entry>
+        <!-- Makes the animated effects react to the music that cava hears. -->
+        <entry name="AudioReactive" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="AudioSensitivity" type="Double">
+            <default>1</default>
+            <min>0.2</min>
+            <max>4</max>
+        </entry>
+
         <!-- Inclusion and Exclusion Options -->
 
         <entry name="Inclusions" type="StringList">

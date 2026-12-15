@@ -68,6 +68,12 @@ namespace ShapeCorners
         /// Whether an animation is currently running.
         bool isAnimating = true;
 
+        /**
+         * @brief How active the window is, from 0.0 (inactive) to 1.0 (active), following the focus animation.
+         *        Animated border effects that are limited to the active window fade with it.
+         */
+        float activeAmount = 0.F;
+
         /// Timestamp of the last active window change.
         std::chrono::system_clock::time_point lastActiveChangedTime;
 
@@ -111,6 +117,15 @@ namespace ShapeCorners
          */
         [[nodiscard]]
         bool hasOutline() const;
+
+        /**
+         * @brief Checks whether this window currently shows an animated border effect.
+         * @note  The effect follows the same rules as the outline: it is skipped for maximized, tiled and
+         *        full-screen windows when their outline is disabled. It can also be limited to the active window.
+         * @return True if the shader should draw the effect and the window needs a repaint every frame.
+         */
+        [[nodiscard]]
+        bool hasAnimatedEffect() const;
 
         /**
          * @brief Checks if the window should have any ShapeCorners effect.

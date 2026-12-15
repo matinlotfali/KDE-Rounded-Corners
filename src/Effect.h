@@ -22,6 +22,7 @@
 #include <QObject>
 #include <chrono>
 #include <effect/offscreeneffect.h>
+#include "Audio.h"
 #include "Shader.h"
 
 namespace ShapeCorners
@@ -174,6 +175,8 @@ namespace ShapeCorners
         std::unique_ptr<WindowManager> m_windowManager;
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
+        /// Listens to the music through cava while the effects are set to react to it.
+        std::unique_ptr<Audio> m_audio;
 
         void WriteBreezeConfig(bool set_disabled);
     };
