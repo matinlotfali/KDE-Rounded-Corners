@@ -61,8 +61,17 @@ ShapeCorners::Shader::Shader()
 
     // Locate the shader file in the standard data locations
     const QString shaderFilePath = QStandardPaths::locate(QStandardPaths::GenericDataLocation, shaderFileRelativePath);
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+    // KWin compiles the shader from its path when it first draws a window.
+    if (!shaderFilePath.isEmpty()) {
+        m_shader           = std::make_unique<FragmentShaderInfo>();
+        m_shader->m_path   = shaderFilePath;
+        m_shader->m_traits = kShaderTraits;
+    }
+#else
     // Generate the shader from file using the ShaderManager
     m_shader = KWin::ShaderManager::instance()->generateShaderFromFile(kShaderTraits, QString(), shaderFilePath);
+#endif
     if (!IsValid()) {
         qCritical() << "ShapeCorners: no valid shaders found! effect will not work.";
         return;
@@ -125,8 +134,10 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     // Clamp the shadow size to the maximum allowed
     const qreal max_shadow_size = frameOffset.length();
     const auto  shadowSize      = std::min(window.currentConfig.shadowSize * scale, max_shadow_size);
+#if KWIN_EFFECT_API_VERSION < 237 || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 8, 80)
     // Push the shader to the rendering stack
     KWin::ShaderManager::instance()->pushShader(m_shader.get());
+#endif
     // Set all required uniforms
     m_shader->setUniform(m_shader_windowSize, toVector2D(frameGeometry.size()));
     m_shader->setUniform(m_shader_windowExpandedSize, toVector2D(expandedGeometry.size()));
@@ -185,5 +196,7 @@ void ShapeCorners::Shader::Unbind() const
     if (!IsValid()) {
         return;
     }
+#if KWIN_EFFECT_API_VERSION < 237 || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 8, 80)
     KWin::ShaderManager::instance()->popShader();
+#endif
 }
