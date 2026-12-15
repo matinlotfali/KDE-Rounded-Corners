@@ -1,4 +1,5 @@
 #include "WindowConfig.h"
+#include <algorithm>
 #include <QPalette>
 #include <QWidget>
 #include "Config.h"
@@ -87,30 +88,38 @@ namespace ShapeCorners
 
 ShapeCorners::OutlineConfig ShapeCorners::OutlineConfig::operator+(const OutlineConfig &other) const
 {
-    return OutlineConfig{.size   = size + other.size,
-                         .angle  = angle + other.angle,
-                         .color1 = color1 + other.color1,
-                         .color2 = color2 + other.color2};
+    return OutlineConfig{.size      = size + other.size,
+                         .angle     = angle + other.angle,
+                         .color1    = color1 + other.color1,
+                         .color2    = color2 + other.color2,
+                         .darkAlpha = darkAlpha + other.darkAlpha};
 }
 
 ShapeCorners::OutlineConfig ShapeCorners::OutlineConfig::operator-(const OutlineConfig &other) const
 {
-    return OutlineConfig{.size   = size - other.size,
-                         .angle  = angle - other.angle,
-                         .color1 = color1 - other.color1,
-                         .color2 = color2 - other.color2};
+    return OutlineConfig{.size      = size - other.size,
+                         .angle     = angle - other.angle,
+                         .color1    = color1 - other.color1,
+                         .color2    = color2 - other.color2,
+                         .darkAlpha = darkAlpha - other.darkAlpha};
 }
 
 ShapeCorners::OutlineConfig ShapeCorners::OutlineConfig::operator*(const float scalar) const
 {
-    return OutlineConfig{
-            .size = size * scalar, .angle = angle * scalar, .color1 = color1 * scalar, .color2 = color2 * scalar};
+    return OutlineConfig{.size      = size * scalar,
+                         .angle     = angle * scalar,
+                         .color1    = color1 * scalar,
+                         .color2    = color2 * scalar,
+                         .darkAlpha = darkAlpha * scalar};
 }
 
 ShapeCorners::OutlineConfig ShapeCorners::OutlineConfig::operator/(const float scalar) const
 {
-    return OutlineConfig{
-            .size = size / scalar, .angle = angle / scalar, .color1 = color1 / scalar, .color2 = color2 / scalar};
+    return OutlineConfig{.size      = size / scalar,
+                         .angle     = angle / scalar,
+                         .color1    = color1 / scalar,
+                         .color2    = color2 / scalar,
+                         .darkAlpha = darkAlpha / scalar};
 }
 
 void ShapeCorners::OutlineConfig::operator+=(const OutlineConfig &other)
@@ -119,6 +128,7 @@ void ShapeCorners::OutlineConfig::operator+=(const OutlineConfig &other)
     angle += other.angle;
     color1 += other.color1;
     color2 += other.color2;
+    darkAlpha += other.darkAlpha;
 }
 
 bool ShapeCorners::OutlineConfig::operator!() const { return size <= 0 && !color1 && !color2; }
@@ -129,6 +139,7 @@ void ShapeCorners::OutlineConfig::round()
     angle = ::round_two_decimal(angle);
     color1.round();
     color2.round();
+    darkAlpha = ::round_two_decimal(darkAlpha);
 }
 
 void ShapeCorners::OutlineConfig::clamp(const OutlineConfig &direction, const OutlineConfig &destination)
@@ -137,6 +148,7 @@ void ShapeCorners::OutlineConfig::clamp(const OutlineConfig &direction, const Ou
     angle = ::clamp(angle, direction.angle, destination.angle);
     color1.clamp();
     color2.clamp();
+    darkAlpha = std::clamp(darkAlpha, FloatColor::MIN_CHANNEL_VALUE, FloatColor::MAX_CHANNEL_VALUE);
 }
 
 ShapeCorners::WindowConfig ShapeCorners::WindowConfig::activeWindowConfig()
@@ -169,6 +181,9 @@ ShapeCorners::WindowConfig ShapeCorners::WindowConfig::activeWindowConfig()
                          Config::outerOutlineColor(), Config::activeOuterOutlineAlpha());
     applyGradient(config.outerOutline, Config::outerOutlineIsGradient(), Config::outerOutlineColor2(),
                   Config::outerOutlineGradientAngle());
+    config.outerOutline.darkAlpha = Config::activeOuterOutlineAdaptive()
+                                            ? static_cast<float>(Config::activeOuterOutlineDarkAlpha())
+                                            : config.outerOutline.color1.a;
 
     return config;
 }
@@ -205,6 +220,9 @@ ShapeCorners::WindowConfig ShapeCorners::WindowConfig::inactiveWindowConfig()
                                               Config::inactiveOuterOutlineColor(), Config::inactiveOuterOutlineAlpha());
     applyGradient(config.outerOutline, Config::inactiveOuterOutlineIsGradient(), Config::inactiveOuterOutlineColor2(),
                   Config::inactiveOuterOutlineGradientAngle());
+    config.outerOutline.darkAlpha = Config::inactiveOuterOutlineAdaptive()
+                                            ? static_cast<float>(Config::inactiveOuterOutlineDarkAlpha())
+                                            : config.outerOutline.color1.a;
 
     return config;
 }
