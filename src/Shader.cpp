@@ -2,6 +2,7 @@
 #include "Shader.h"
 #include <QFile>
 #include <QStandardPaths>
+#include <cmath>
 #include <core/pixelgrid.h>
 #include <effect/effect.h>
 #include <effect/effectwindow.h>
@@ -162,7 +163,8 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
         m_shader->setUniform(m_shader_outerOutlineColor1, outerOutline.color1.toQColor());
         m_shader->setUniform(m_shader_outerOutlineColor2, outerOutline.color2.toQColor());
         m_shader->setUniform(m_shader_outerOutlineAngle, outerOutline.angle);
-        m_shader->setUniform(m_shader_outerOutlineDarkAlpha, outerOutline.darkAlpha / FloatColor::MAX_CHANNEL_VALUE);
+        m_shader->setUniform(m_shader_outerOutlineDarkAlpha,
+                             std::trunc(outerOutline.darkAlpha) / FloatColor::MAX_CHANNEL_VALUE);
     } else {
         const QColor transparent(0, 0, 0, 0);
         m_shader->setUniform(m_shader_outlineColor1, transparent);

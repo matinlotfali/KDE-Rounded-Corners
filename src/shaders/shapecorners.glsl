@@ -132,7 +132,9 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     vec2  secondOutlineStart   = start + (outlineThickness + secondOutlineThickness) * angle_vector * corner_length;
     vec2  outerOutlineEnd      = start - outerOutlineThickness * angle_vector * corner_length;
     float distance_from_center = shape_distance(coord0, roundness_center, radius);
-    if (hasOuterOutline() && distance_from_center > radius - 0.5) {
+    float outerOutlineEdge     = radius + outerOutlineThickness + 0.5;
+    bool  inOuterOutlineBand   = distance_from_center > radius - 0.5 && distance_from_center < outerOutlineEdge;
+    if (hasOuterOutline() && inOuterOutlineBand) {
         outerOutlineColor.a = adaptiveOuterOutlineAlpha(outerOutlineColor.a);
     }
     bool  inOutlineZone =
