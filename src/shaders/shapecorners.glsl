@@ -156,15 +156,17 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     return mix(coord_shadowColor, tex, antialiasing);
 }
 
-const int cornerFillSamples = 8; // Samples towards the corner center for `fillOwnCorner()`.
+const float ownCornerReach = 24.0; // How far from a window corner `fillOwnCorner()` fills, in pixels.
+const float ownCornerDepth = 4.0;  // How far inside the window edge `fillOwnCorner()` takes its color from, in pixels.
 
 /*
  *  \brief Fills the corner of a window that rounds its own corners with a larger radius than this effect, like
- *         a client-side decorated window (Chromium and Electron apps draw their own frame). Between the app's
- *         corner and this effect's corner the app leaves its own shadow or nothing, which would show as a gap
- *         between the window and its outline. Such a pixel takes the window contents further inside the corner,
- *         on the way to the corner center, wherever those are more opaque. A translucent window has the same
- *         alpha further inside, so it stays as it is.
+ *         a client-side decorated window (Chromium, Electron and libadwaita apps draw their own frame). Between
+ *         the app's corner and this effect's corner the app leaves its own shadow or nothing, which would show as
+ *         a gap between the window and its outline. Such a pixel takes the color the app draws along the nearer
+ *         edge of the window, just past the corner and `ownCornerDepth` inside the edge, past a border the app
+ *         draws along it. Nothing changes unless both edges at the corner are opaque there, so translucent
+ *         windows and windows with a transparent margin inside their frame stay as they are.
  *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
  *  \param tex: The RGBA color of the pixel, premultiplied.
  *  \return The RGBA color to use instead of tex.
@@ -172,33 +174,43 @@ const int cornerFillSamples = 8; // Samples towards the corner center for `fillO
 vec4 fillOwnCorner(vec2 coord0, vec4 tex)
 {
     if (!is_within(coord0, vec2(0.0), windowSize)) {
-        return tex; // the shadow
+        // the shadow
+        return tex;
+    }
+    if (windowSize.x < 2.0 * radius || windowSize.y < 2.0 * radius) {
+        // too small for this effect's corners, and the `clamp()` below would be undefined
+        return tex;
     }
 
-    // only in the corners, where the corner center is off in both directions, and inside this effect's corner
     vec2 center = clamp(coord0, vec2(radius), windowSize - vec2(radius));
-    vec2 offset = center - coord0;
-    if (abs(offset.x) < 0.5 || abs(offset.y) < 0.5 || shape_distance(coord0, center, radius) > radius + 0.5) {
+    if (shape_distance(coord0, center, radius) > radius + 0.5) {
+        // outside this effect's corner
         return tex;
     }
 
-    // the most opaque contents on the way to the corner center, stopping at the first opaque ones
-    vec4 inner = tex;
-    for (int i = 1; i <= cornerFillSamples; ++i) {
-        vec4 contents = texture2D(sampler, pixel_to_tex(coord0 + offset * (float(i) / float(cornerFillSamples))));
-        if (contents.a > inner.a) {
-            inner = contents;
-        }
-        if (inner.a > 0.996) {
-            break;
-        }
-    }
-    if (inner.a <= tex.a + 0.004) {
+    // the nearest window corner, the way into the window from it, and the pixel's distance from the two edges there
+    vec2 far    = step(windowSize * 0.5, coord0);
+    vec2 corner = far * windowSize;
+    vec2 inward = 1.0 - 2.0 * far;
+    vec2 depth  = abs(coord0 - corner);
+    vec2 reach  = min(vec2(max(radius, ownCornerReach)), windowSize * 0.5);
+    if (depth.x > reach.x || depth.y > reach.y) {
+        // away from the corners, where an app that rounds its own corners draws straight edges
         return tex;
     }
 
-    // the pixel over the inner contents, up to their alpha: plainly over them where they are opaque
-    return tex + inner * (1.0 - tex.a / inner.a);
+    // what the app draws along both edges, just past the corner
+    vec2 inside     = min(vec2(ownCornerDepth), reach - 0.5);
+    vec4 horizontal = texture2D(sampler, pixel_to_tex(corner + inward * vec2(reach.x + 0.5, inside.y)));
+    vec4 vertical   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(inside.x, reach.y + 0.5)));
+    if (horizontal.a < 0.996 || vertical.a < 0.996) {
+        // a translucent window, or a transparent margin inside the frame
+        return tex;
+    }
+
+    // the nearer edge, plainly: blending the pixel over it would let the app's own shadow darken the corner
+    vec4 edge = depth.y <= depth.x ? horizontal : vertical;
+    return tex.a < edge.a ? edge : tex;
 }
 
 vec4 run(vec2 texcoord0, vec4 tex)
