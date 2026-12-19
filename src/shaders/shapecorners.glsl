@@ -157,17 +157,18 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
 }
 
 const float ownCornerReach = 24.0; // How far from a window corner `fillOwnCorner()` fills, in pixels.
-const float ownCornerDepth = 4.0;  // How far inside the window edge `fillOwnCorner()` takes its color from, in pixels.
+const float ownCornerDepth = 4.0;  // How far inside the window edge `fillOwnCorner()` needs opaque contents, in pixels.
 
 /*
  *  \brief Fills the corner of a window that rounds its own corners with a larger radius than this effect, like
  *         a client-side decorated window (Chromium, Electron and libadwaita apps draw their own frame). Between
  *         the app's corner and this effect's corner the app leaves its own shadow or nothing, which would show as
  *         a gap between the window and its outline. Such a pixel takes the color the app draws along the nearer
- *         edge of the window, just past the corner and `ownCornerDepth` inside the edge, past a border the app
- *         draws along it. Nothing changes unless both edges at the corner are opaque there and not empty at the
- *         very edge, so translucent windows and windows with a transparent margin inside their frame stay as
- *         they are.
+ *         edge of the window, just past the corner and as deep inside the edge as the pixel is inside this
+ *         effect's shape. So a border the app draws along its edge, often a translucent one, goes on around the
+ *         corner. Nothing changes unless both edges at the corner are opaque `ownCornerDepth` inside and not
+ *         empty at the very edge, so translucent windows and windows with a transparent margin inside their
+ *         frame stay as they are.
  *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
  *  \param tex: The RGBA color of the pixel, premultiplied.
  *  \return The RGBA color to use instead of tex.
@@ -217,8 +218,13 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
         return tex;
     }
 
-    // the nearer edge, plainly: blending the pixel over it would let the app's own shadow darken the corner
-    vec4 edge = depth.y <= depth.x ? horizontal : vertical;
+    // how deep the pixel is inside this effect's shape, at least half a pixel to not pick up the shadow
+    float pixelDepth = center == coord0 ? min(depth.x, depth.y) : radius - shape_distance(coord0, center, radius);
+    pixelDepth       = max(pixelDepth, 0.5);
+
+    // the nearer edge at that depth, plainly: blending the pixel over it would let the app's own shadow darken it
+    vec2 along = depth.y <= depth.x ? vec2(reach.x + 0.5, pixelDepth) : vec2(pixelDepth, reach.y + 0.5);
+    vec4 edge  = texture2D(sampler, pixel_to_tex(corner + inward * along));
     return tex.a < edge.a ? edge : tex;
 }
 
