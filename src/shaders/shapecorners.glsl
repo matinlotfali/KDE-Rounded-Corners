@@ -165,8 +165,9 @@ const float ownCornerDepth = 4.0;  // How far inside the window edge `fillOwnCor
  *         the app's corner and this effect's corner the app leaves its own shadow or nothing, which would show as
  *         a gap between the window and its outline. Such a pixel takes the color the app draws along the nearer
  *         edge of the window, just past the corner and `ownCornerDepth` inside the edge, past a border the app
- *         draws along it. Nothing changes unless both edges at the corner are opaque there, so translucent
- *         windows and windows with a transparent margin inside their frame stay as they are.
+ *         draws along it. Nothing changes unless both edges at the corner are opaque there and not empty at the
+ *         very edge, so translucent windows and windows with a transparent margin inside their frame stay as
+ *         they are.
  *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
  *  \param tex: The RGBA color of the pixel, premultiplied.
  *  \return The RGBA color to use instead of tex.
@@ -205,6 +206,14 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
     vec4 vertical   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(inside.x, reach.y + 0.5)));
     if (horizontal.a < 0.996 || vertical.a < 0.996) {
         // a translucent window, or a transparent margin inside the frame
+        return tex;
+    }
+
+    // the window's outermost pixels beside both samples, which a transparent margin leaves empty
+    vec4 horizontalEdge = texture2D(sampler, pixel_to_tex(corner + inward * vec2(reach.x + 0.5, 0.5)));
+    vec4 verticalEdge   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(0.5, reach.y + 0.5)));
+    if (horizontalEdge.a < 0.004 || verticalEdge.a < 0.004) {
+        // a transparent margin thinner than `ownCornerDepth`
         return tex;
     }
 
