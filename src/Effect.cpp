@@ -113,6 +113,14 @@ ShapeCorners::Effect::~Effect()
 {
     // If the shader manager is valid, then the effect has been active, so some cleanup is needed.
     if (m_shaderManager.IsValid()) {
+#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+        // Hand the windows' border radius back to KWin (and their decorations).
+        if (m_windowManager) {
+            for (const auto &window: m_windowManager->getWindows() | std::views::values) {
+                window->restoreBorderRadius();
+            }
+        }
+#endif
         // Restore Breeze outline setting when effect is unloaded:
         WriteBreezeConfig(false);
     }
@@ -148,6 +156,13 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
 
     // If the shader is not valid or the window is not managed or doesn't need the effect, fall back to default.
     if (!m_shaderManager.IsValid() || window == nullptr || !window->hasEffect(true)) {
+#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+        // A managed window may have been excluded by a config change or stopped needing the effect
+        // (maximized, tiled, radius set to 0); give its border radius back.
+        if (window != nullptr) {
+            window->syncBorderRadius(false);
+        }
+#endif
 #if KWIN_EFFECT_API_VERSION >= 237
 #if KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 6, 80)
         OffscreenEffect::prePaintWindow(view, kwindow, data);
@@ -165,6 +180,11 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
     if (window->isAnimating) {
         kwindow->addRepaintFull();
     }
+
+#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+    // Let KWin clip the window and its ext-background-effect-v1 blur region to our corner radius.
+    window->syncBorderRadius(true);
+#endif
 
     // If the window should have rounded corners, adjust the paint and opaque regions.
     if (window->hasRoundCorners()) {
