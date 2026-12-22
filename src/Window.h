@@ -13,7 +13,9 @@
 #include <chrono>
 #include "WindowConfig.h"
 
-#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+#include <effect/effect.h>
+
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
 #include <scene/borderradius.h>
 #endif
 
@@ -143,7 +145,7 @@ namespace ShapeCorners
         [[nodiscard]]
         QString captionAfterDash() const;
 
-#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
         /**
          * @brief Tells KWin the rounded corner radius for this window.
          *
@@ -159,9 +161,11 @@ namespace ShapeCorners
         void syncBorderRadius(bool enabled);
 
         /**
-         * @brief Restores the border radius that was set before the effect took over.
+         * @brief Whether this effect currently overrides the window's KWin border radius.
+         * @return True if the effect has set KWin's border radius on this window.
          */
-        void restoreBorderRadius();
+        [[nodiscard]]
+        bool hasBorderRadiusApplied() const { return m_borderRadiusApplied; }
 #endif
 
     public Q_SLOTS:
@@ -181,7 +185,7 @@ namespace ShapeCorners
          */
         bool isExcluded = false;
 
-#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
         /// Whether this effect has overridden KWin's window border radius.
         bool m_borderRadiusApplied = false;
 

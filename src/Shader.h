@@ -148,6 +148,12 @@ namespace ShapeCorners
         int m_shader_radius = 0;
 
         /**
+         * \brief Reference to `uniform bool borderRadiusApplied;`
+         *        Whether KWin clips the window to the corner radius set by this effect.
+         */
+        int m_shader_borderRadiusApplied = 0;
+
+        /**
          * \brief Reference to `uniform bool useSquircleShape;`
          *        Whether corners should use a superellipse/squircle curve instead of a circular arc.
          */

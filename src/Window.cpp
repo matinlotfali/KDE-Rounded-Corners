@@ -4,9 +4,7 @@
 #include "Config.h"
 #include "WindowConfig.h"
 
-#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
-#include <effect/effectwindow.h>
-#include <scene/borderradius.h>
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
 #include <wayland/surface.h>
 #include <window.h>
 #endif
@@ -128,7 +126,7 @@ QString ShapeCorners::Window::captionAfterDash() const
     return w->caption().mid(index + sep.size());
 }
 
-#if !defined(KWIN_X11) && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
 namespace
 {
     /**
@@ -140,9 +138,6 @@ namespace
      */
     bool hasClientBlurRegion(const KWin::EffectWindow *kwindow)
     {
-        if (!kwindow->isWaylandClient()) {
-            return false;
-        }
         const auto *surface = kwindow->surface();
         return surface != nullptr && !surface->blurRegion().isEmpty();
     }
@@ -151,9 +146,6 @@ namespace
 void ShapeCorners::Window::syncBorderRadius(const bool enabled)
 {
     auto *const kwindow = w->window();
-    if (kwindow == nullptr) {
-        return;
-    }
 
     const bool wantsRoundedBorder = enabled && hasRoundCorners() && hasClientBlurRegion(w);
 
@@ -179,14 +171,7 @@ void ShapeCorners::Window::syncBorderRadius(const bool enabled)
         // Remember the new value as the base to restore later.
         m_savedBorderRadius = current;
     }
-    if (current != target) {
-        kwindow->setBorderRadius(target);
-    }
+    kwindow->setBorderRadius(target);
     m_appliedBorderRadius = target;
-}
-
-void ShapeCorners::Window::restoreBorderRadius()
-{
-    syncBorderRadius(false);
 }
 #endif
