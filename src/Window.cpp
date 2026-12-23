@@ -1,5 +1,6 @@
 
 #include "Window.h"
+#include <cmath>
 #include <effect/effecthandler.h>
 #include "Config.h"
 #include "WindowConfig.h"
@@ -147,7 +148,9 @@ void ShapeCorners::Window::syncBorderRadius(const bool enabled)
 {
     auto *const kwindow = w->window();
 
-    const bool wantsRoundedBorder = enabled && hasRoundCorners() && hasClientBlurRegion(w);
+    // A closing window's surface is already gone, but KWin still draws its blur until the fade ends.
+    const bool wantsBlur          = w->isDeleted() ? m_borderRadiusApplied : hasClientBlurRegion(w);
+    const bool wantsRoundedBorder = enabled && hasRoundCorners() && wantsBlur;
 
     if (!wantsRoundedBorder) {
         if (m_borderRadiusApplied) {
@@ -161,7 +164,13 @@ void ShapeCorners::Window::syncBorderRadius(const bool enabled)
         return;
     }
 
-    const auto target  = KWin::BorderRadius(static_cast<qreal>(currentConfig.cornerRadius));
+    qreal radius = currentConfig.cornerRadius;
+    if (Config::useSquircleShape()) {
+        // KWin only cuts circles, so this radius makes the circle touch the squircle at the middle of the corner.
+        const qreal diagonal = std::lerp(std::sqrt(2.0), std::pow(2.0, 0.25), Config::squircleness());
+        radius *= (2.0 + std::sqrt(2.0)) * (1.0 - 1.0 / diagonal);
+    }
+    const auto target  = KWin::BorderRadius(radius);
     const auto current = kwindow->borderRadius();
     if (!m_borderRadiusApplied) {
         m_savedBorderRadius    = current;

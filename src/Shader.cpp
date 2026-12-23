@@ -156,8 +156,6 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     // Set shader uniforms based on disabled states
 #if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
     m_shader->setUniform(m_shader_borderRadiusApplied, static_cast<int>(window.hasBorderRadiusApplied()));
-#else
-    m_shader->setUniform(m_shader_borderRadiusApplied, 0);
 #endif
     if (window.hasRoundCorners()) {
         m_shader->setUniform(m_shader_radius, static_cast<float>(window.currentConfig.cornerRadius * scale));
