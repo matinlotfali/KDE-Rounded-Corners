@@ -1,6 +1,5 @@
 
 #include "Window.h"
-#include <cmath>
 #include <effect/effecthandler.h>
 #include "Config.h"
 #include "WindowConfig.h"
@@ -13,6 +12,10 @@
 ShapeCorners::Window::Window(KWin::EffectWindow *kwindow) :
     w(kwindow), lastAnimationDuration(Config::animationDuration()), currentConfig(WindowConfig::inactiveWindowConfig())
 {
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+    // KWin redraws the window only on damage, so a new border radius has to count as damage.
+    connect(w->window(), &KWin::Window::borderRadiusChanged, this, [this] { Q_EMIT w->windowDamaged(w); });
+#endif
     connect(Config::self(), &Config::configChanged, this, &Window::configChanged);
     configChanged();
 }
