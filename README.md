@@ -100,7 +100,7 @@ Copr package at [matinlotfali/KDE-Rounded-Corners](https://copr.fedorainfracloud
 
 ```bash
 sudo dnf copr enable matinlotfali/KDE-Rounded-Corners
-sudo dnf install kwin-effect-roundcorners # or kwin-effect-roundcorners-x11 
+sudo dnf install kwin-effect-roundcorners # or kwin-effect-roundcorners-x11 on Fedora 43
 ```
 
 On openSUSE, add the same Copr repository with zypper. On Leap 16, replace both `opensuse-tumbleweed` parts of the URL with `opensuse-leap-16.0`.
@@ -191,7 +191,7 @@ If you are building for X11, use the command `cmake .. -DKWIN_X11=ON` instead of
 
 This build also needs the KWin X11 development package:
 - `kwin-x11-dev` on Debian Sid, Kubuntu 26.04 and KDE Neon
-- `kwin-x11-devel` on Fedora
+- `kwin-x11-devel` on Fedora 43
 - `kwin6-x11-devel` on openSUSE Leap 16
 - `kwin-x11` from the AUR on Arch
 

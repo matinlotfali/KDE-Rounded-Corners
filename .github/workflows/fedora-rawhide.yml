@@ -40,9 +40,3 @@ jobs:
       run: |
         cmake . -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
         cmake --build . --config ${{env.BUILD_TYPE}} -j
-
-    - name: Configure & Build For X11
-      run: |
-        dnf -y install --nogpgcheck kwin-x11-devel
-        cmake . -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DKWIN_X11=ON
-        cmake --build . --config ${{env.BUILD_TYPE}} -j
