@@ -84,6 +84,7 @@ ShapeCorners::Shader::Shader()
     m_shader_shadowColor            = m_shader->uniformLocation("shadowColor");
     m_shader_shadowSize             = m_shader->uniformLocation("shadowSize");
     m_shader_radius                 = m_shader->uniformLocation("radius");
+    m_shader_borderRadiusApplied    = m_shader->uniformLocation("borderRadiusApplied");
     m_shader_useSquircleShape       = m_shader->uniformLocation("useSquircleShape");
     m_shader_squircleBlend          = m_shader->uniformLocation("squircleBlend");
     m_shader_outlineColor1          = m_shader->uniformLocation("outlineColor1");
@@ -153,6 +154,9 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     m_shader->setUniform(m_shader_shadowColor, window.currentConfig.shadowColor.toQColor());
 
     // Set shader uniforms based on disabled states
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+    m_shader->setUniform(m_shader_borderRadiusApplied, static_cast<int>(window.hasBorderRadiusApplied()));
+#endif
     if (window.hasRoundCorners()) {
         m_shader->setUniform(m_shader_radius, static_cast<float>(window.currentConfig.cornerRadius * scale));
     } else {

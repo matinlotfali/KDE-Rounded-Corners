@@ -1,4 +1,5 @@
 uniform sampler2D sampler;            // The painted contents of the window.
+uniform bool      borderRadiusApplied; // Whether KWin clips this window to our corner radius, leaving transparent pixels inside its frame.
 uniform float     radius;             // The thickness of the outline in pixels specified in settings.
 uniform vec2      windowSize;         // Containing `window->frameGeometry().size()`
 uniform vec2      windowExpandedSize; // Containing `window->expandedGeometry().size()`

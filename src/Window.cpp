@@ -4,9 +4,18 @@
 #include "Config.h"
 #include "WindowConfig.h"
 
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+#include <wayland/surface.h>
+#include <window.h>
+#endif
+
 ShapeCorners::Window::Window(KWin::EffectWindow *kwindow) :
     w(kwindow), lastAnimationDuration(Config::animationDuration()), currentConfig(WindowConfig::inactiveWindowConfig())
 {
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+    // KWin redraws the window only on damage, so a new border radius has to count as damage.
+    connect(w->window(), &KWin::Window::borderRadiusChanged, this, [this] { Q_EMIT w->windowDamaged(w); });
+#endif
     connect(Config::self(), &Config::configChanged, this, &Window::configChanged);
     configChanged();
 }
@@ -120,3 +129,61 @@ QString ShapeCorners::Window::captionAfterDash() const
     }
     return w->caption().mid(index + sep.size());
 }
+
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+namespace
+{
+    /**
+     * @brief Checks whether a Wayland client asked for background blur through ext-background-effect-v1.
+     *
+     * KWin stores the protocol's blur region on the window's main surface. An empty region means
+     * the client did not request blur (unlike the X11 property, where an empty region covers the
+     * whole window), so only a non-empty region is treated as a blur request.
+     */
+    bool hasClientBlurRegion(const KWin::EffectWindow *kwindow)
+    {
+        const auto *surface = kwindow->surface();
+        return surface != nullptr && !surface->blurRegion().isEmpty();
+    }
+} // namespace
+
+void ShapeCorners::Window::syncBorderRadius(const bool enabled)
+{
+    auto *const kwindow = w->window();
+
+    // A closing window's surface is already gone, but KWin still draws its blur until the fade ends.
+    const bool wantsBlur          = w->isDeleted() ? m_borderRadiusApplied : hasClientBlurRegion(w);
+    const bool wantsRoundedBorder = enabled && hasRoundCorners() && wantsBlur;
+
+    if (!wantsRoundedBorder) {
+        if (m_borderRadiusApplied) {
+            // Only restore if KWin has not assigned a different radius in the meantime, so a
+            // decoration update that happened after ours is not overwritten with a stale value.
+            if (kwindow->borderRadius() == m_appliedBorderRadius) {
+                kwindow->setBorderRadius(m_savedBorderRadius);
+            }
+            m_borderRadiusApplied = false;
+        }
+        return;
+    }
+
+    qreal radius = currentConfig.cornerRadius;
+    if (Config::useSquircleShape()) {
+        // KWin only cuts circles, so this radius makes the circle touch the squircle at the middle of the corner.
+        const qreal diagonal = std::lerp(std::sqrt(2.0), std::pow(2.0, 0.25), Config::squircleness());
+        radius *= (2.0 + std::sqrt(2.0)) * (1.0 - 1.0 / diagonal);
+    }
+    const auto target  = KWin::BorderRadius(radius);
+    const auto current = kwindow->borderRadius();
+    if (!m_borderRadiusApplied) {
+        m_savedBorderRadius    = current;
+        m_borderRadiusApplied  = true;
+    } else if (current != m_appliedBorderRadius) {
+        // KWin changed the radius while the effect was active, e.g. a decoration change.
+        // Remember the new value as the base to restore later.
+        m_savedBorderRadius = current;
+    }
+    kwindow->setBorderRadius(target);
+    m_appliedBorderRadius = target;
+}
+#endif
