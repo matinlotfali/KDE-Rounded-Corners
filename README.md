@@ -71,6 +71,7 @@ This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See
 - Support for language translations - by [VictorR2007](https://github.com/VictorR2007) (See [How to add more translations?](#how-to-add-more-languages-to-the-translation))
 - Squircle corner shape - by [zxsleebu](https://github.com/zxsleebu) (See [#503](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/503))
 - Linear gradient outlines with two color stops and an adjustable angle (See [#522](https://github.com/matinlotfali/KDE-Rounded-Corners/issues/522))
+- Release offscreen textures of hidden windows - by [kkkzbh](https://github.com/kkkzbh) (See [#579](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/579))
 
 <a href="https://github.com/matinlotfali/KDE-Rounded-Corners/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=matinlotfali/KDE-Rounded-Corners" />

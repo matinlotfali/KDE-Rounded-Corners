@@ -313,8 +313,7 @@ void ShapeCorners::Effect::redirectWhileVisible(KWin::EffectWindow *kwindow)
     // An effect that animates the window out makes the item visible again until the animation ends.
     const auto *const item = kwindow->windowItem();
     connect(item, &KWin::Item::visibleChanged, this, [this, kwindow, item] {
-        const auto *const window = m_windowManager->findWindow(kwindow);
-        if (item->isVisible() && window != nullptr && window->hasEffect(true)) {
+        if (item->isVisible()) {
             // KWin may scan out a window that is not redirected without calling drawWindow().
             redirect(kwindow);
         } else {
