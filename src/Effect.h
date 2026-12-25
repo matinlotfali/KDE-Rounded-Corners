@@ -179,6 +179,13 @@ namespace ShapeCorners
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
 
+        /**
+         * @brief Keeps a window redirected only while it is shown, so a hidden window holds no offscreen texture.
+         *        Before KWin 6.6 and on KWin X11, the window stays redirected.
+         * @param kwindow The effect window.
+         */
+        void redirectWhileVisible(KWin::EffectWindow *kwindow);
+
         void WriteBreezeConfig(bool set_disabled);
     };
 } // namespace ShapeCorners
