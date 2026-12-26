@@ -238,6 +238,12 @@ namespace ShapeCorners
         int m_shader_outerOutlineThickness = 0;
 
         /**
+         * \brief Reference to `uniform float outerOutlineDarkAlpha;`
+         * \note  The outer outline's alpha around dark windows, in [0, 1].
+         */
+        int m_shader_outerOutlineDarkAlpha = 0;
+
+        /**
          * \brief Reference to `uniform sampler2D front;`
          *        Containing the active texture. When assigned to zero, it will contain the painted contents of the
          * window.

@@ -123,6 +123,23 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
     connect(ui->kcfg_InactiveSecondOutlineAlpha, &KGradientSelector::sliderMoved, this, &KCM::markAsChanged);
     connect(ui->kcfg_ActiveOuterOutlineAlpha, &KGradientSelector::sliderMoved, this, &KCM::markAsChanged);
     connect(ui->kcfg_InactiveOuterOutlineAlpha, &KGradientSelector::sliderMoved, this, &KCM::markAsChanged);
+    connect(ui->kcfg_ActiveOuterOutlineDarkAlpha, &KGradientSelector::sliderMoved, this, &KCM::markAsChanged);
+    connect(ui->kcfg_InactiveOuterOutlineDarkAlpha, &KGradientSelector::sliderMoved, this, &KCM::markAsChanged);
+
+    // The transparency for dark windows only matters while the outer outline adapts to the window brightness.
+    const auto wireAdaptiveOutline = [this](QAbstractButton *toggle, const QList<QWidget *> &widgets) {
+        const auto apply = [toggle, widgets] {
+            for (auto *const widget: widgets) {
+                widget->setEnabled(toggle->isChecked());
+            }
+        };
+        connect(toggle, &QAbstractButton::toggled, this, apply);
+        apply();
+    };
+    wireAdaptiveOutline(ui->kcfg_ActiveOuterOutlineAdaptive,
+                        {ui->label_ActiveOuterOutlineDarkAlpha, ui->kcfg_ActiveOuterOutlineDarkAlpha});
+    wireAdaptiveOutline(ui->kcfg_InactiveOuterOutlineAdaptive,
+                        {ui->label_InactiveOuterOutlineDarkAlpha, ui->kcfg_InactiveOuterOutlineDarkAlpha});
 
     // Connect outline group toggles
     connect(ui->primaryOutline, &QGroupBox::toggled, this, &KCM::outline_group_toggled);
@@ -249,6 +266,7 @@ void ShapeCorners::KCM::update_colors()
     color   = checked ? palette().color(QPalette::Active, static_cast<QPalette::ColorRole>(index))
                       : ui->kcfg_OuterOutlineColor->color();
     ui->kcfg_ActiveOuterOutlineAlpha->setSecondColor(color);
+    ui->kcfg_ActiveOuterOutlineDarkAlpha->setSecondColor(color);
 
     // Update inactive outer outline color preview
     checked = ui->kcfg_InactiveOuterOutlineUsePalette->isChecked();
@@ -256,6 +274,7 @@ void ShapeCorners::KCM::update_colors()
     color   = checked ? palette().color(QPalette::Inactive, static_cast<QPalette::ColorRole>(index))
                       : ui->kcfg_InactiveOuterOutlineColor->color();
     ui->kcfg_InactiveOuterOutlineAlpha->setSecondColor(color);
+    ui->kcfg_InactiveOuterOutlineDarkAlpha->setSecondColor(color);
 
     // Update active shadow color preview
     checked = ui->kcfg_ActiveShadowUsePalette->isChecked();
