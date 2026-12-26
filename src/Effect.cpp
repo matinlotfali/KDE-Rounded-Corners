@@ -33,10 +33,6 @@
 #include "Window.h"
 #include "WindowManager.h"
 
-#if KWIN_EFFECT_API_VERSION >= 237
-#include <scene/windowitem.h>
-#endif
-
 #if KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 6, 80)
 #include "Utils.h"
 #endif
@@ -104,10 +100,8 @@ ShapeCorners::Effect::Effect()
         m_windowManager = std::make_unique<WindowManager>();
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
-        // The window manager has already added the existing windows.
-        for (const auto &window: m_windowManager->getWindows() | std::views::values) {
-            redirectWhileVisible(window->w);
-        }
+        // Connect the windowVisibleChanged signal to release the offscreen textures of hidden windows.
+        connect(m_windowManager.get(), &WindowManager::windowVisibleChanged, this, &Effect::windowVisibleChanged);
         // Focus transitions start even when both clients are idle.
         connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, [this](KWin::EffectWindow *kwindow) {
             auto *const window = m_windowManager->findWindow(kwindow);
@@ -307,29 +301,10 @@ void ShapeCorners::Effect::drawWindow(
 #endif
 }
 
-void ShapeCorners::Effect::redirectWhileVisible(KWin::EffectWindow *kwindow)
-{
-#if KWIN_EFFECT_API_VERSION >= 237
-    // An effect that animates the window out makes the item visible again until the animation ends.
-    const auto *const item = kwindow->windowItem();
-    connect(item, &KWin::Item::visibleChanged, this, [this, kwindow, item] {
-        if (item->isVisible()) {
-            // KWin may scan out a window that is not redirected without calling drawWindow().
-            redirect(kwindow);
-        } else {
-            unredirect(kwindow);
-        }
-    });
-#else
-    Q_UNUSED(kwindow)
-#endif // KWIN_EFFECT_API_VERSION >= 237
-}
-
 void ShapeCorners::Effect::windowAdded(KWin::EffectWindow *kwindow)
 {
     // Add the new window to the manager.
     if (m_windowManager->addWindow(kwindow)) {
-        redirectWhileVisible(kwindow);
         // Redirect the window and set the shader if it was successfully added.
         redirect(kwindow);
         setShader(kwindow, m_shaderManager.GetShader().get());
@@ -339,5 +314,15 @@ void ShapeCorners::Effect::windowAdded(KWin::EffectWindow *kwindow)
         if (window->isActive()) {
             m_animation->setActiveWindowChanged(window);
         }
+    }
+}
+
+void ShapeCorners::Effect::windowVisibleChanged(KWin::EffectWindow *kwindow, const bool visible)
+{
+    if (visible) {
+        // KWin may scan out a window that is not redirected without calling drawWindow().
+        redirect(kwindow);
+    } else {
+        unredirect(kwindow);
     }
 }

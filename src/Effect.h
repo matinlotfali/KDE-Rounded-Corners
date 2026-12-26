@@ -169,6 +169,13 @@ namespace ShapeCorners
          */
         void windowAdded(KWin::EffectWindow *kwindow);
 
+        /**
+         * @brief Keeps a window redirected only while it is shown, so a hidden window holds no offscreen texture.
+         * @param kwindow The effect window that was shown or hidden.
+         * @param visible True if the window is shown now, false if it is hidden.
+         */
+        void windowVisibleChanged(KWin::EffectWindow *kwindow, bool visible);
+
     private:
         /// Timestamp of the last config reload.
         std::chrono::system_clock::time_point lastConfigReloadTime = std::chrono::system_clock::time_point::min();
@@ -178,13 +185,6 @@ namespace ShapeCorners
         std::unique_ptr<WindowManager> m_windowManager;
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
-
-        /**
-         * @brief Keeps a window redirected only while it is shown, so a hidden window holds no offscreen texture.
-         *        Before KWin 6.6 and on KWin X11, the window stays redirected.
-         * @param kwindow The effect window.
-         */
-        void redirectWhileVisible(KWin::EffectWindow *kwindow);
 
         void WriteBreezeConfig(bool set_disabled);
     };
