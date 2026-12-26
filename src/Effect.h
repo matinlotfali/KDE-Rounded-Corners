@@ -169,6 +169,13 @@ namespace ShapeCorners
          */
         void windowAdded(KWin::EffectWindow *kwindow);
 
+        /**
+         * @brief Keeps a window redirected only while it is shown, so a hidden window holds no offscreen texture.
+         * @param kwindow The effect window that was shown or hidden.
+         * @param visible True if the window is shown now, false if it is hidden.
+         */
+        void windowVisibleChanged(KWin::EffectWindow *kwindow, bool visible);
+
     private:
         /// Timestamp of the last config reload.
         std::chrono::system_clock::time_point lastConfigReloadTime = std::chrono::system_clock::time_point::min();
