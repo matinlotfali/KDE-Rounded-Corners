@@ -22,12 +22,14 @@ void ShapeCorners::Animation::update(Window &window)
     // If not animating, skip update.
     if (!window.isAnimating) {
         window.currentConfig = window.isActive() ? activeConfig : inactiveConfig;
+        window.activeAmount  = window.isActive() ? 1.F : 0.F;
         return;
     }
 
     // If animation duration is zero, stop animating and set configs to final state.
     if (window.lastAnimationDuration == 0) {
-        window.isAnimating = false;
+        window.isAnimating  = false;
+        window.activeAmount = window.isActive() ? 1.F : 0.F;
         qDebug() << "ShapeCorners: Animation ended.";
         return;
     }
@@ -42,6 +44,7 @@ void ShapeCorners::Animation::update(Window &window)
     if (window.lastAnimationDuration < 0) {
         window.lastAnimationDuration = 0;
         window.currentConfig         = window.isActive() ? activeConfig : inactiveConfig;
+        window.activeAmount          = window.isActive() ? 1.F : 0.F;
         return;
     }
 
@@ -52,8 +55,10 @@ void ShapeCorners::Animation::update(Window &window)
 
     if (window.isActive()) {
         window.currentConfig = activeConfig - deltaConf;
+        window.activeAmount  = 1.F - deltaTime;
     } else {
         window.currentConfig = inactiveConfig + deltaConf;
+        window.activeAmount  = deltaTime;
     }
     window.isAnimating = true;
 }

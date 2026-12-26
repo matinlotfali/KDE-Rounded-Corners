@@ -14,6 +14,8 @@ set(effect_SRCS
     WindowManager.cpp
     Animation.h
     Animation.cpp
+    Audio.h
+    Audio.cpp
     plugin.cpp
 )
 
@@ -21,6 +23,7 @@ kconfig_add_kcfg_files(effect_SRCS Config.kcfgc)
 kcoreaddons_add_plugin(kwin4_effect_shapecorners SOURCES ${effect_SRCS} INSTALL_NAMESPACE "${KWIN_NAMESPACE_PREFIX}/effects/plugins/")
 
 target_link_libraries(kwin4_effect_shapecorners
+    Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::DBus
     KF${QT_MAJOR_VERSION}::ConfigGui
     ${KWIN_LIB_NAME}::kwin
