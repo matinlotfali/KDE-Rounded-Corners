@@ -166,9 +166,10 @@ const float ownCornerDepth = 4.0;  // How far inside an edge `fillOwnCorner()` n
  *         a gap between the window and its outline. Such a pixel takes the color the app draws along the nearer
  *         edge of the window, just past the corner and as deep inside the edge as the pixel is inside this
  *         effect's shape. So a border the app draws along its edge, often a translucent one, goes on around the
- *         corner. Nothing changes unless the app leaves the very corner empty, and both edges there are opaque
- *         `ownCornerDepth` inside and not empty at the very edge. So square and translucent windows and windows
- *         with a transparent margin inside their frame stay as they are.
+ *         corner. Beside a bar along the top or bottom edge, or a strip along the side, it takes the color of the
+ *         edge that the bar or strip runs along. Nothing changes unless the app leaves the very corner empty, and
+ *         both edges there are opaque `ownCornerDepth` inside and not empty at the very edge. So square and
+ *         translucent windows and windows with a transparent margin inside their frame stay as they are.
  *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
  *  \param tex: The RGBA color of the pixel, premultiplied.
  *  \return The RGBA color to use instead of tex.
@@ -235,9 +236,27 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
     float pixelDepth = center == coord0 ? min(depth.x, depth.y) : radius - shape_distance(coord0, center, radius);
     pixelDepth       = max(pixelDepth, 0.5);
 
-    // the nearer edge at that depth, plainly: blending the pixel over it would let the app's own shadow darken it
-    vec2 along = depth.y <= depth.x ? vec2(reach.x + 0.5, pixelDepth) : vec2(pixelDepth, reach.y + 0.5);
-    vec4 edge  = texture2D(sampler, pixel_to_tex(corner + inward * along));
+    // the nearer edge at that depth, so a border the app draws along its edge goes on around the corner
+    vec2 horizontalAt   = vec2(reach.x + 0.5, pixelDepth);
+    vec2 verticalAt     = vec2(pixelDepth, reach.y + 0.5);
+    bool nearHorizontal = depth.y <= depth.x;
+    vec4 edge = texture2D(sampler, pixel_to_tex(corner + inward * (nearHorizontal ? horizontalAt : verticalAt)));
+    if (tex.a >= edge.a) {
+        // already as opaque as the app draws that edge, such as its straight edge beside its own corner
+        return tex;
+    }
+
+    if (any(greaterThan(abs(horizontal - vertical), vec4(0.004)))) {
+        // a bar or a side strip narrower than the reach, which ends before one of the samples, so take the edge it
+        // runs along: it is a bar if the top or bottom edge differs from the contents further inside
+        vec4 further = texture2D(sampler, pixel_to_tex(corner + inward * (reach + 0.5)));
+        bool bar     = any(greaterThan(abs(horizontal - further), vec4(0.004)));
+        if (bar != nearHorizontal) {
+            edge = texture2D(sampler, pixel_to_tex(corner + inward * (bar ? horizontalAt : verticalAt)));
+        }
+    }
+
+    // plainly: blending the pixel over the edge would let the app's own shadow darken it
     return tex.a < edge.a ? edge : tex;
 }
 
