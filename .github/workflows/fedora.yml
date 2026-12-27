@@ -27,7 +27,6 @@ jobs:
     outputs:
       version_changed: ${{ steps.version.outputs.version_changed }}
       rpm_file: ${{ steps.package.outputs.rpm_file }}
-      rpm_file_x11: ${{ steps.package.outputs.rpm_file_x11 }}
       package_hash: ${{ steps.hash.outputs.hash }}
       content_changed: ${{ steps.hash_check.outputs.cache-hit != 'true' }}
 
@@ -68,27 +67,18 @@ jobs:
     - name: Install Build Dependencies
       if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION
       run: |
-        dnf -y install cmake gcc-c++ extra-cmake-modules kwin-devel kwin-x11-devel kf6-kconfigwidgets-devel libepoxy-devel kf6-kcmutils-devel kf6-ki18n-devel qt6-qtbase-private-devel wayland-devel libdrm-devel
+        dnf -y install cmake gcc-c++ extra-cmake-modules kwin-devel kf6-kconfigwidgets-devel libepoxy-devel kf6-kcmutils-devel kf6-ki18n-devel qt6-qtbase-private-devel wayland-devel libdrm-devel
 
     - name: Configure & Build For Wayland
       if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION
+      id: package
       run: |
         cmake . -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
         cmake --build . --config ${{env.BUILD_TYPE}} -j
         cpack -V -G RPM
         mkdir -p artifacts
         mv "${RPM_NAME}.rpm" "artifacts/${RPM_NAME}_${DISTRO_SUFFIX}.rpm"
-
-    - name: Configure & Build For X11
-      if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION
-      id: package
-      run: |
-        cmake . -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DKWIN_X11=ON
-        cmake --build . --config ${{env.BUILD_TYPE}} -j
-        cpack -V -G RPM
-        mv "${RPM_NAME}_x11.rpm" "artifacts/${RPM_NAME}_${DISTRO_SUFFIX}_x11.rpm"
         echo "rpm_file=artifacts/${RPM_NAME}_${DISTRO_SUFFIX}.rpm" >> "$GITHUB_OUTPUT"
-        echo "rpm_file_x11=artifacts/${RPM_NAME}_${DISTRO_SUFFIX}_x11.rpm" >> "$GITHUB_OUTPUT"
 
     - name: Hash Package Contents
       if: env.CURRENT_BUILD_VERSION != env.COPR_BUILD_VERSION
@@ -137,17 +127,6 @@ jobs:
         fingerprint: ${{ secrets.SOURCEFORGE_HOST_FINGERPRINT }}
         source: ${{ needs.build.outputs.rpm_file }}
         target: /home/frs/project/kde-rounded-corners/nightly/${{ env.DISTRO_SUFFIX }}/${{ env.RPM_NAME }}_${{ env.DISTRO_SUFFIX }}.rpm
-
-    - name: Upload X11 to SourceForge
-      uses: nicklasfrahm/scp-action@main
-      with:
-        direction: upload
-        host: ${{ secrets.SOURCEFORGE_HOST }}
-        username: ${{ secrets.SOURCEFORGE_USERNAME }}
-        key: ${{ secrets.SOURCEFORGE_KEY }}
-        fingerprint: ${{ secrets.SOURCEFORGE_HOST_FINGERPRINT }}
-        source: ${{ needs.build.outputs.rpm_file_x11 }}
-        target: /home/frs/project/kde-rounded-corners/nightly/${{ env.DISTRO_SUFFIX }}/${{ env.RPM_NAME }}_${{ env.DISTRO_SUFFIX }}_x11.rpm
 
   trigger-copr:
     needs: build

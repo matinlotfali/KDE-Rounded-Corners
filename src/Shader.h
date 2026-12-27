@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <effect/offscreeneffect.h>
 #include <memory>
 
 namespace KWin
@@ -17,6 +18,48 @@ namespace KWin
 namespace ShapeCorners
 {
     class Window;
+
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+    /**
+     * @class FragmentShaderInfo
+     * @brief Describes the shader to KWin, which compiles it and sets its uniforms while drawing a window.
+     *
+     * The description offers the same uniform calls as KWin::GLShader, so Shader uses both types alike.
+     */
+    class FragmentShaderInfo final : public KWin::FragmentShaderInfo
+    {
+    public:
+        /**
+         * @brief Registers a uniform of the shader.
+         * @param name The uniform's name in the shader.
+         * @return The index that setUniform() takes for this uniform.
+         */
+        int uniformLocation(const char *name)
+        {
+            m_names.append(name);
+            return static_cast<int>(m_names.size()) - 1;
+        }
+
+        void setUniform(const int location, const float value) { m_floatUniforms[m_names[location]] = value; }
+        void setUniform(const int location, const QVector2D &value) { m_vector2DUniforms[m_names[location]] = value; }
+        void setUniform(const int location, const QColor &value) { m_colorUniforms[m_names[location]] = value; }
+
+        /**
+         * @note KWin's description holds no integers, so the value becomes a float. OpenGL accepts a float for a
+         *       `bool` uniform, but rejects it for an `int` uniform.
+         */
+        void setUniform(const int location, const int value) { setUniform(location, static_cast<float>(value)); }
+
+    private:
+        /**
+         * @brief The names of the registered uniforms.
+         */
+        QByteArrayList m_names;
+    };
+#else
+    // Before KWin 6.8.80, setShader() takes the compiled shader itself.
+    using FragmentShaderInfo = KWin::GLShader;
+#endif
 
     /**
      * @class Shader
@@ -43,7 +86,7 @@ namespace ShapeCorners
 
         /**
          * \brief This function assigns the required variables to the shader.
-         *        Then it pushes the shader to the stack of rendering.
+         *        Before KWin 6.8.80, it then pushes the shader to the stack of rendering.
          * \note  This needs to be called before each window is rendered.
          * \note  Every geometry uniform describes the offscreen texture that the shader samples, so
          *        all of them have to be derived exactly as KWin derives that texture. From KWin
@@ -61,6 +104,7 @@ namespace ShapeCorners
         /**
          * \brief Pop the shader from the stack of rendering.
          * \note  This needs to be called after each window is rendered.
+         * \note  From KWin 6.8.80 onwards it does nothing, because KWin binds and unbinds the shader itself.
          */
         void Unbind() const;
 
@@ -68,13 +112,13 @@ namespace ShapeCorners
          * @brief Gets a reference to the unique pointer of the loaded shader.
          * \return Reference to the unique pointer of the loaded shader.
          */
-        std::unique_ptr<KWin::GLShader> &GetShader() { return m_shader; }
+        std::unique_ptr<FragmentShaderInfo> &GetShader() { return m_shader; }
 
     private:
         /**
          * \brief A pointer to the loaded shader used to assign the value of uniform variables.
          */
-        std::unique_ptr<KWin::GLShader> m_shader;
+        std::unique_ptr<FragmentShaderInfo> m_shader;
 
         /**
          * \brief Reference to `uniform vec2 windowSize;`

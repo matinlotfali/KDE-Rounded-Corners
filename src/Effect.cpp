@@ -39,15 +39,17 @@
 
 void ShapeCorners::Effect::WriteBreezeConfig(bool set_disabled)
 {
+#if defined(KWIN_X11) || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 3, 90)
     // Ignore if the last change was less than 10 seconds ago.
     // This is a workaround to prevent infinite loops in X11
     const auto now  = std::chrono::system_clock::now();
     const auto diff = std::chrono::duration_cast<std::chrono::seconds>(now - lastConfigReloadTime).count();
-    if (std::abs(diff) < 10) {
+    if (KWin::effects->waylandDisplay() == nullptr && std::abs(diff) < 10) {
         qWarning() << "ShapeCorners: Skipped writing Breeze config"
                    << "because the last change was" << diff << "seconds ago.";
         return;
     }
+#endif
 
     const auto cfg      = KSharedConfig::openConfig(QStringLiteral("breezerc"), KConfig::NoGlobals);
     auto       cfgGroup = cfg->group(QStringLiteral("Common"));
@@ -84,7 +86,10 @@ void ShapeCorners::Effect::WriteBreezeConfig(bool set_disabled)
 
     QDBusConnection::sessionBus().send(QDBusMessage::createSignal(
             QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reloadConfig")));
+
+#if defined(KWIN_X11) || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 3, 90)
     lastConfigReloadTime = now;
+#endif
 }
 
 ShapeCorners::Effect::Effect()
@@ -100,6 +105,8 @@ ShapeCorners::Effect::Effect()
         m_windowManager = std::make_unique<WindowManager>();
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
+        // Connect the windowVisibleChanged signal to release the offscreen textures of hidden windows.
+        connect(m_windowManager.get(), &WindowManager::windowVisibleChanged, this, &Effect::windowVisibleChanged);
         // Focus transitions start even when both clients are idle.
         connect(KWin::effects, &KWin::EffectsHandler::windowActivated, this, [this](KWin::EffectWindow *kwindow) {
             auto *const window = m_windowManager->findWindow(kwindow);
@@ -227,8 +234,13 @@ void ShapeCorners::Effect::postPaintScreen()
 
 bool ShapeCorners::Effect::supported()
 {
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+    // KWin 6.8.80 offers no compositing check, so the effect always loads.
+    return true;
+#else
     // The effect is supported if OpenGL compositing is enabled.
     return KWin::effects->isOpenGLCompositing();
+#endif
 }
 
 #if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
@@ -236,6 +248,9 @@ bool ShapeCorners::Effect::drawWindow(
 #else
 void ShapeCorners::Effect::drawWindow(
 #endif // KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+        KWin::RenderDevice *device,
+#endif
         const KWin::RenderTarget &renderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *kwindow,
         int mask,
 #if KWIN_EFFECT_API_VERSION >= 237
@@ -252,7 +267,9 @@ void ShapeCorners::Effect::drawWindow(
     // drawing.
     if (!m_shaderManager.IsValid() || window == nullptr || !window->hasEffect(true)) {
         unredirect(kwindow);
-#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+        return OffscreenEffect::drawWindow(device, renderTarget, viewport, kwindow, mask, region, data);
+#elif KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
         return OffscreenEffect::drawWindow(renderTarget, viewport, kwindow, mask, region, data);
 #else
         OffscreenEffect::drawWindow(renderTarget, viewport, kwindow, mask, region, data);
@@ -275,7 +292,9 @@ void ShapeCorners::Effect::drawWindow(
     glActiveTexture(GL_TEXTURE0);
 
     // Call the base implementation to actually draw the window.
-#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+    const bool result = OffscreenEffect::drawWindow(device, renderTarget, viewport, kwindow, mask, region, data);
+#elif KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
     const bool result = OffscreenEffect::drawWindow(renderTarget, viewport, kwindow, mask, region, data);
 #else
     OffscreenEffect::drawWindow(renderTarget, viewport, kwindow, mask, region, data);
@@ -300,5 +319,15 @@ void ShapeCorners::Effect::windowAdded(KWin::EffectWindow *kwindow)
         if (window->isActive()) {
             m_animation->setActiveWindowChanged(window);
         }
+    }
+}
+
+void ShapeCorners::Effect::windowVisibleChanged(KWin::EffectWindow *kwindow, const bool visible)
+{
+    if (visible) {
+        // KWin may scan out a window that is not redirected without calling drawWindow().
+        redirect(kwindow);
+    } else {
+        unredirect(kwindow);
     }
 }
