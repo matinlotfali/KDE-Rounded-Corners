@@ -156,8 +156,8 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     return mix(coord_shadowColor, tex, antialiasing);
 }
 
-const float ownCornerReach = 24.0; // How far from a window corner `fillOwnCorner()` fills, in pixels.
-const float ownCornerDepth = 4.0;  // How far inside the window edge `fillOwnCorner()` needs opaque contents, in pixels.
+const float ownCornerReach = 24.0; // How far from a window corner `fillOwnCorner()` fills, in logical pixels.
+const float ownCornerDepth = 4.0;  // How far inside an edge `fillOwnCorner()` needs opaque contents, in logical pixels.
 
 /*
  *  \brief Fills the corner of a window that rounds its own corners with a larger radius than this effect, like
@@ -195,7 +195,7 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
     vec2 corner = far * windowSize;
     vec2 inward = 1.0 - 2.0 * far;
     vec2 depth  = abs(coord0 - corner);
-    vec2 reach  = min(vec2(max(radius, ownCornerReach)), windowSize * 0.5);
+    vec2 reach  = min(vec2(max(radius, ownCornerReach * displayScale)), windowSize * 0.5);
     if (depth.x > reach.x || depth.y > reach.y) {
         // away from the corners, where an app that rounds its own corners draws straight edges
         return tex;
@@ -208,7 +208,7 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
     }
 
     // what the app draws along both edges, just past the corner
-    vec2 inside     = min(vec2(ownCornerDepth), reach - 0.5);
+    vec2 inside     = min(vec2(ownCornerDepth * displayScale), reach - 0.5);
     vec4 horizontal = texture2D(sampler, pixel_to_tex(corner + inward * vec2(reach.x + 0.5, inside.y)));
     vec4 vertical   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(inside.x, reach.y + 0.5)));
     if (horizontal.a < 0.996 || vertical.a < 0.996) {

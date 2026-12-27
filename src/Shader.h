@@ -98,6 +98,13 @@ namespace ShapeCorners
         int m_shader_windowTopLeft = 0;
 
         /**
+         * \brief Reference to `uniform float displayScale;`
+         *        Containing the scale of the screen the window belongs to, which converts logical pixels to the
+         *        pixels of the offscreen texture.
+         */
+        int m_shader_displayScale = 0;
+
+        /**
          * \brief Reference to `uniform float radius;`
          *        Containing the corner radius in pixels specified in settings.
          */
