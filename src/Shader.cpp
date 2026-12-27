@@ -52,11 +52,7 @@ ShapeCorners::Shader::Shader()
     const auto shaderFileName = QStringLiteral("shapecorners.frag");
 #endif
 
-#ifdef KWIN_X11
-    const QString shaderFileRelativePath = QStringLiteral("kwin-x11/shaders/") + shaderFileName;
-#else
     const QString shaderFileRelativePath = QStringLiteral("kwin/shaders/") + shaderFileName;
-#endif
 
     // Locate the shader file in the standard data locations
     const QString shaderFilePath = QStandardPaths::locate(QStandardPaths::GenericDataLocation, shaderFileRelativePath);

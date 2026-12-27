@@ -39,15 +39,17 @@
 
 void ShapeCorners::Effect::WriteBreezeConfig(bool set_disabled)
 {
+#if defined(KWIN_X11) || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 3, 90)
     // Ignore if the last change was less than 10 seconds ago.
     // This is a workaround to prevent infinite loops in X11
     const auto now  = std::chrono::system_clock::now();
     const auto diff = std::chrono::duration_cast<std::chrono::seconds>(now - lastConfigReloadTime).count();
-    if (std::abs(diff) < 10) {
+    if (KWin::effects->waylandDisplay() == nullptr && std::abs(diff) < 10) {
         qWarning() << "ShapeCorners: Skipped writing Breeze config"
                    << "because the last change was" << diff << "seconds ago.";
         return;
     }
+#endif
 
     const auto cfg      = KSharedConfig::openConfig(QStringLiteral("breezerc"), KConfig::NoGlobals);
     auto       cfgGroup = cfg->group(QStringLiteral("Common"));
@@ -84,7 +86,10 @@ void ShapeCorners::Effect::WriteBreezeConfig(bool set_disabled)
 
     QDBusConnection::sessionBus().send(QDBusMessage::createSignal(
             QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reloadConfig")));
+
+#if defined(KWIN_X11) || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 3, 90)
     lastConfigReloadTime = now;
+#endif
 }
 
 ShapeCorners::Effect::Effect()
