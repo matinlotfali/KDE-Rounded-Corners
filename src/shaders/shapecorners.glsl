@@ -166,9 +166,9 @@ const float ownCornerDepth = 4.0;  // How far inside the window edge `fillOwnCor
  *         a gap between the window and its outline. Such a pixel takes the color the app draws along the nearer
  *         edge of the window, just past the corner and as deep inside the edge as the pixel is inside this
  *         effect's shape. So a border the app draws along its edge, often a translucent one, goes on around the
- *         corner. Nothing changes unless both edges at the corner are opaque `ownCornerDepth` inside and not
- *         empty at the very edge, so translucent windows and windows with a transparent margin inside their
- *         frame stay as they are.
+ *         corner. Nothing changes unless the app leaves the very corner empty, and both edges there are opaque
+ *         `ownCornerDepth` inside and not empty at the very edge. So square and translucent windows and windows
+ *         with a transparent margin inside their frame stay as they are.
  *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
  *  \param tex: The RGBA color of the pixel, premultiplied.
  *  \return The RGBA color to use instead of tex.
@@ -201,12 +201,25 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
         return tex;
     }
 
+    vec4 cornerPixel = texture2D(sampler, pixel_to_tex(corner + inward * 0.5));
+    if (cornerPixel.a > 0.3) {
+        // a square corner, because an app that rounds its own corners leaves this pixel empty except for its shadow
+        return tex;
+    }
+
     // what the app draws along both edges, just past the corner
     vec2 inside     = min(vec2(ownCornerDepth), reach - 0.5);
     vec4 horizontal = texture2D(sampler, pixel_to_tex(corner + inward * vec2(reach.x + 0.5, inside.y)));
     vec4 vertical   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(inside.x, reach.y + 0.5)));
     if (horizontal.a < 0.996 || vertical.a < 0.996) {
         // a translucent window, or a transparent margin inside the frame
+        return tex;
+    }
+
+    // what the app draws between the pixel and the nearer edge, as deep inside the edge as both samples
+    vec2 outward = depth.y <= depth.x ? vec2(depth.x, inside.y) : vec2(inside.x, depth.y);
+    if (all(greaterThan(depth, inside)) && texture2D(sampler, pixel_to_tex(corner + inward * outward)).a >= 0.996) {
+        // the contents of a translucent window, inside its opaque border
         return tex;
     }
 
