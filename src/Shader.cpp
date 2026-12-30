@@ -78,6 +78,7 @@ ShapeCorners::Shader::Shader()
     m_shader_windowTopLeft          = m_shader->uniformLocation("windowTopLeft");
     m_shader_displayScale           = m_shader->uniformLocation("displayScale");
     m_shader_usesNativeShadows      = m_shader->uniformLocation("usesNativeShadows");
+    m_shader_expandShadow           = m_shader->uniformLocation("expandShadow");
     m_shader_shadowColor            = m_shader->uniformLocation("shadowColor");
     m_shader_shadowSize             = m_shader->uniformLocation("shadowSize");
     m_shader_radius                 = m_shader->uniformLocation("radius");
@@ -139,6 +140,9 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     m_shader->setUniform(m_shader_windowTopLeft, frameOffset);
     m_shader->setUniform(m_shader_displayScale, static_cast<float>(scale));
     m_shader->setUniform(m_shader_usesNativeShadows, static_cast<int>(Config::useNativeDecorationShadows()));
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+    m_shader->setUniform(m_shader_expandShadow, static_cast<int>(window.shouldExpandShadow()));
+#endif
     m_shader->setUniform(m_shader_useSquircleShape, static_cast<int>(Config::useSquircleShape()));
     m_shader->setUniform(m_shader_squircleBlend, static_cast<float>(Config::squircleness()));
     m_shader->setUniform(m_shader_front, 0);

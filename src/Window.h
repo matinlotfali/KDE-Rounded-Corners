@@ -11,6 +11,10 @@
 #include <QObject>
 #include <QString>
 #include <chrono>
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+#include <memory>
+#include <scene/item.h>
+#endif
 #include "WindowConfig.h"
 
 #ifdef QT_DEBUG
@@ -112,6 +116,13 @@ namespace ShapeCorners
         [[nodiscard]]
         bool hasOutline() const;
 
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+        [[nodiscard]]
+        bool shouldExpandShadow() const;
+
+        void updateShadowPadding(bool applyEffect);
+#endif
+
         /**
          * @brief Checks if the window should have any ShapeCorners effect.
          * @param isPainting Paint passes set it to true, so a window keeps its effect while KWin draws it animating
@@ -155,6 +166,9 @@ namespace ShapeCorners
          * @brief True if the window is explicitly excluded by config.
          */
         bool isExcluded = false;
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+        std::unique_ptr<KWin::Item> shadowPadding;
+#endif
     };
 
 #ifdef QT_DEBUG

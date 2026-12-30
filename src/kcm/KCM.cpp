@@ -72,12 +72,28 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
     connect(ui->kcfg_InactiveShadowUsePalette, &QRadioButton::toggled, this, &KCM::update_colors);
 
     // Enable/disable shadow controls based on native decoration shadow usage
-    connect(ui->kcfg_UseNativeDecorationShadows, &QRadioButton::toggled, [this] {
-        const auto &useCustomShadows = !ui->kcfg_UseNativeDecorationShadows->isChecked();
+    const auto updateShadowControls = [this](bool native) {
+        const bool useCustomShadows = !native;
         ui->UseCustomShadows->setChecked(useCustomShadows);
         ui->activeShadowGroupBox->setEnabled(useCustomShadows);
         ui->inactiveShadowGroupBox->setEnabled(useCustomShadows);
-    });
+        ui->kcfg_ExpandShadow->setEnabled(useCustomShadows);
+    };
+    connect(ui->kcfg_UseNativeDecorationShadows, &QRadioButton::toggled, this, updateShadowControls);
+    updateShadowControls(ui->kcfg_UseNativeDecorationShadows->isChecked());
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+    const auto updateShadowHint = [this] {
+        const bool extended = ui->UseCustomShadows->isChecked() && ui->kcfg_ExpandShadow->isChecked();
+        ui->shadowSizeHint->setVisible(!extended);
+        ui->shadowMemoryHint->setVisible(extended);
+    };
+    connect(ui->kcfg_ExpandShadow, &QCheckBox::toggled, this, updateShadowHint);
+    connect(ui->UseCustomShadows, &QRadioButton::toggled, this, updateShadowHint);
+    updateShadowHint();
+#else
+    ui->kcfg_ExpandShadow->hide();
+    ui->shadowMemoryHint->hide();
+#endif
 
     // Enable/disable the squircleness control based on whether squircle corners are used
     connect(ui->kcfg_UseSquircleShape, &QCheckBox::toggled, [this](bool useSquircle) {
@@ -337,6 +353,9 @@ void ShapeCorners::KCM::load()
     // Load settings from config and update UI
     KCModule::load();
     config.load();
+    if (!config.useNativeDecorationShadows()) {
+        ui->UseCustomShadows->setChecked(true);
+    }
     load_ui();
 }
 

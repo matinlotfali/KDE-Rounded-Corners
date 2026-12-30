@@ -252,6 +252,16 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="kcfg_ExpandShadow">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="text">
+          <string>Extend custom shadows beyond the window margins</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="customShadowsHorizontalLayout">
          <item>
           <widget class="QGroupBox" name="activeShadowGroupBox">
@@ -735,9 +745,19 @@
         </spacer>
        </item>
        <item>
-        <widget class="QLabel" name="label_16">
+        <widget class="QLabel" name="shadowSizeHint">
          <property name="text">
           <string>* Limited by the decoration expanded geometry</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="shadowMemoryHint">
+         <property name="text">
+          <string>* Extending the margins can increase graphics memory use.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
          </property>
         </widget>
        </item>
