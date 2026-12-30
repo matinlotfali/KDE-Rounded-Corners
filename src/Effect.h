@@ -177,18 +177,11 @@ namespace ShapeCorners
         void windowVisibleChanged(KWin::EffectWindow *kwindow, bool visible);
 
     private:
-#if defined(KWIN_X11) || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 3, 90)
-        /// Timestamp of the last config reload.
-        std::chrono::system_clock::time_point lastConfigReloadTime = std::chrono::system_clock::time_point::min();
-#endif
-
         /// Manages the shader used for rounded corners.
         Shader m_shaderManager;
         /// Manages the windows affected by the effect.
         std::unique_ptr<WindowManager> m_windowManager;
         /// Manages the animation state for window corner effects.
         std::unique_ptr<Animation> m_animation;
-
-        void WriteBreezeConfig(bool set_disabled);
     };
 } // namespace ShapeCorners
