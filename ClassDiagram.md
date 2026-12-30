@@ -84,6 +84,7 @@ classDiagram
             findWindow()
             addWindow()
             get_window_titles()
+            supports_edge_sampling()
             windowVisibleChanged()
         }
         
@@ -109,11 +110,15 @@ classDiagram
             currentConfig: WindowConfig
             isTiled: bool
             isMaximized: bool
-            -isIncluded: bool
-            -isExcluded: bool
+            -shapeSelected: bool
+            -shadowSelected: bool
+            -shadowPadding: unique_ptr~Item~
             isActive()
             hasRoundCorners()
             hasOutline()
+            hasCustomShadow()
+            expandsShadow()
+            updateShadowPadding()
             hasEffect()
             toJson()
             captionAfterDash()
@@ -124,6 +129,7 @@ classDiagram
             m_shader: GLShader
             IsValid()
             GetShader()
+            supportsEdgeSampling()
             Bind()
             Unbind()
         }
@@ -153,6 +159,7 @@ classDiagram
             +load()
             +save()
             update_windows()
+            -updateEdgeSamplingStatus()
         }
         
         class Config {
@@ -169,6 +176,13 @@ classDiagram
             Exclusions: StringList
             IncludeNormalWindows: Bool
             IncludeDialogs: Bool
+            ExpandShadow: Bool
+            SkipTransparentEdges: Bool
+            ShadowFollowRules: Bool
+            ShadowIncludeNormalWindows: Bool
+            ShadowIncludeDialogs: Bool
+            ShadowInclusions: StringList
+            ShadowExclusions: StringList
             DisableRoundTile: Bool
             DisableRoundMaximize: Bool
         }

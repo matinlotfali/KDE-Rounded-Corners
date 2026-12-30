@@ -284,6 +284,14 @@ The script needs `extractrc` and `xgettext`:
 
 ### How to add shadow to windows without decoration (like Steam)
 
+**KWin 6.6+ (Wayland, including XWayland clients)**
+
+> Shadows → Use Custom Shadows → Extend custom shadows beyond the window margins
+
+> Shadows → Skip custom shadows on windows with transparent edges
+
+> Inclusions & Exclusions → Use the same rules for custom shadows
+
 You can add shadows for specific windows using the hack below.
 
 1. In [ System settings ] → [ Apps & Windows ] → [ Window Management ] → [ Window Rules ] → [ Appearance & Fixes ]:

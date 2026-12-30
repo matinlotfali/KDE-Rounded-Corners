@@ -26,6 +26,7 @@ sequenceDiagram
     loop approximately 60 frames per second
         KWin->>+Effect: prePaintWindow()
         Effect->>WindowManager: findWindow()
+        Effect->>Window: updateShadowPadding()
         Effect->>+Animation: update()
         Animation->>+WindowConfig: activeWindowConfig()<br>inactiveWindowConfig()
         WindowConfig-->>-Animation: configs
@@ -62,6 +63,7 @@ sequenceDiagram
         participant Effect
         participant WindowManager
         participant Shader
+        participant vert as shapecorners_edges.vert
         participant frag as shapecorners(_core).frag
         participant Window
         participant WindowConfig
@@ -82,6 +84,10 @@ sequenceDiagram
             Shader-->>-Effect:
             Effect->>+OffscreenEffect: OffscreenEffect::<br>drawWindow()
             OffscreenEffect->>+ShaderManager: render window
+            opt SkipTransparentEdges && supportsEdgeSampling()
+                ShaderManager->>vert: allEdgesTransparent()
+                vert-->>frag: transparentEdges
+            end
             par parallel render each pixel
                 ShaderManager->>+frag: render shader
                 frag-->>-ShaderManager:
