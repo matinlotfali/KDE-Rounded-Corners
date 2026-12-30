@@ -123,12 +123,6 @@ msgstr "使用原生装饰阴影"
 msgid "Use Custom Shadows"
 msgstr "使用自定义阴影"
 
-#. i18n: file: src/kcm/KCM.ui:260
-#. i18n: ectx: property (text), widget (QCheckBox, kcfg_ExpandShadow)
-#, kde-format
-msgid "Extend custom shadows beyond the window margins"
-msgstr "为自定义阴影扩展窗口绘制区域"
-
 #. i18n: file: src/kcm/KCM.ui:215
 #. i18n: ectx: property (title), widget (QGroupBox, activeShadowGroupBox)
 #: rc.cpp:45
@@ -691,19 +685,6 @@ msgstr "使用装饰颜色"
 msgid "Use Custom Color"
 msgstr "使用自定义颜色"
 
-#. i18n: file: src/kcm/KCM.ui:687
-#. i18n: ectx: property (text), widget (QLabel, shadowSizeHint)
-#: rc.cpp:207
-#, kde-format
-msgid "* Limited by the decoration expanded geometry"
-msgstr "* 受窗口装饰的扩展尺寸限制"
-
-#. i18n: file: src/kcm/KCM.ui:757
-#. i18n: ectx: property (text), widget (QLabel, shadowMemoryHint)
-#, kde-format
-msgid "* Extending the margins can increase graphics memory use."
-msgstr "* 扩展阴影绘制区域可能会增加显存占用。"
-
 #. i18n: file: src/kcm/KCM.ui:695
 #. i18n: ectx: attribute (title), widget (QWidget, outlineTab)
 #: rc.cpp:210
@@ -886,6 +867,21 @@ msgstr "标题"
 #, kde-format
 msgid "Refresh"
 msgstr "刷新"
+
+msgid "Extend custom shadows beyond the window margins"
+msgstr "为自定义阴影扩展窗口绘制区域"
+
+msgid "* Without extension, the window margins limit the shadow size."
+msgstr "* 关闭扩展后，阴影尺寸受窗口原有边距限制。"
+
+msgid "Use the same rules for custom shadows"
+msgstr "自定义阴影沿用圆角和轮廓的规则"
+
+msgid "Rounded corners and outlines"
+msgstr "圆角和轮廓"
+
+msgid "Custom shadows"
+msgstr "自定义阴影"
 
 #, kde-format
 #~ msgid "Form"

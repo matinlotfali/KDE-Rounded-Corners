@@ -21,3 +21,7 @@ target_link_libraries(kwin_shapecorners_config
     KF${QT_MAJOR_VERSION}::I18n
     KF${QT_MAJOR_VERSION}::I18nLocaleData
 )
+
+if(NOT KWIN_X11 AND KWIN_VERSION VERSION_GREATER_EQUAL 6.6)
+    target_compile_definitions(kwin_shapecorners_config PRIVATE SHAPECORNERS_CAN_EXPAND)
+endif()

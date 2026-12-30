@@ -84,15 +84,12 @@ void ShapeCorners::Effect::prePaintWindow(KWin::EffectWindow *kwindow, KWin::Win
 {
     // Find the managed window structure.
     auto *window = m_windowManager->findWindow(kwindow);
+    if (window) {
+        window->updateShadowPadding();
+    }
 
     // If the shader is not valid or the window is not managed or doesn't need the effect, fall back to default.
-    const bool applyEffect = m_shaderManager.IsValid() && window && window->hasEffect(true);
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
-    if (window) {
-        window->updateShadowPadding(applyEffect);
-    }
-#endif
-    if (!applyEffect) {
+    if (!m_shaderManager.IsValid() || window == nullptr || !window->hasEffect(true)) {
 #if KWIN_EFFECT_API_VERSION >= 237
 #if KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 6, 80)
         OffscreenEffect::prePaintWindow(view, kwindow, data);

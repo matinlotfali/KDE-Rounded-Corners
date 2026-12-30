@@ -268,17 +268,21 @@ vec4 run(vec2 texcoord0, vec4 tex)
      * This means areas with negative numbers and areas beyond windowSize is considered part of the shadow. */
     vec2 coord0 = tex_to_pixel(texcoord0);
 
-    if (tex.a < 1.0) {
+    bool outside = any(lessThan(coord0, vec2(0.0))) || any(greaterThanEqual(coord0, windowSize));
+    if (!outside && tex.a < 1.0 && radius > 0.0) {
         tex = fillOwnCorner(coord0, tex);
     }
 
-    if (tex.a == 0.0 && (!expandShadow || shadowSize <= 0.0 || is_within(coord0, vec2(0.0), windowSize))) {
+    if (tex.a == 0.0 && !(expandShadow && outside)) {
         return tex;
     }
 
     float r = max(radius, outlineThickness);
 
     vec4 coord_shadowColor = getShadow(coord0, r, tex);
+    if (r == 0.0 && !hasSecondOutline() && !hasOuterOutline()) {
+        return outside ? coord_shadowColor : tex;
+    }
 
     /*
         Split the window into these sections below. They will have a different center of circle for rounding.

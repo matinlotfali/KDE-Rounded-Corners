@@ -11,10 +11,8 @@
 #include <QObject>
 #include <QString>
 #include <chrono>
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+#include <effect/effect.h>
 #include <memory>
-#include <scene/item.h>
-#endif
 #include "WindowConfig.h"
 
 #ifdef QT_DEBUG
@@ -26,6 +24,7 @@ class QWidget;
 namespace KWin
 {
     class EffectWindow;
+    class Item;
 
 #ifdef QT_DEBUG
     /**
@@ -86,7 +85,7 @@ namespace ShapeCorners
          */
         explicit Window(KWin::EffectWindow *kwindow);
 
-        ~Window() override = default;
+        ~Window() override;
 
         // don't allow copying
         Window(const Window &)  = delete;
@@ -116,12 +115,9 @@ namespace ShapeCorners
         [[nodiscard]]
         bool hasOutline() const;
 
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
-        [[nodiscard]]
-        bool shouldExpandShadow() const;
-
-        void updateShadowPadding(bool applyEffect);
-#endif
+        [[nodiscard]] bool hasCustomShadow() const;
+        [[nodiscard]] bool expandsShadow() const;
+        void updateShadowPadding();
 
         /**
          * @brief Checks if the window should have any ShapeCorners effect.
@@ -157,16 +153,9 @@ namespace ShapeCorners
         void configChanged();
 
     private:
-        /**
-         * @brief True if the window is explicitly included by config.
-         */
-        bool isIncluded = false;
-
-        /**
-         * @brief True if the window is explicitly excluded by config.
-         */
-        bool isExcluded = false;
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+        bool shapeSelected = false;
+        bool shadowSelected = false;
+#if KWIN_EFFECT_API_VERSION >= 237
         std::unique_ptr<KWin::Item> shadowPadding;
 #endif
     };

@@ -139,10 +139,8 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     m_shader->setUniform(m_shader_windowExpandedSize, toVector2D(expandedGeometry.size()));
     m_shader->setUniform(m_shader_windowTopLeft, frameOffset);
     m_shader->setUniform(m_shader_displayScale, static_cast<float>(scale));
-    m_shader->setUniform(m_shader_usesNativeShadows, static_cast<int>(Config::useNativeDecorationShadows()));
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
-    m_shader->setUniform(m_shader_expandShadow, static_cast<int>(window.shouldExpandShadow()));
-#endif
+    m_shader->setUniform(m_shader_usesNativeShadows, static_cast<int>(!window.hasCustomShadow()));
+    m_shader->setUniform(m_shader_expandShadow, static_cast<int>(window.expandsShadow()));
     m_shader->setUniform(m_shader_useSquircleShape, static_cast<int>(Config::useSquircleShape()));
     m_shader->setUniform(m_shader_squircleBlend, static_cast<float>(Config::squircleness()));
     m_shader->setUniform(m_shader_front, 0);

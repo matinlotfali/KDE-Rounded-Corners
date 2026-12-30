@@ -253,11 +253,11 @@
        </item>
        <item>
         <widget class="QCheckBox" name="kcfg_ExpandShadow">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
          <property name="text">
           <string>Extend custom shadows beyond the window margins</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
          </property>
         </widget>
        </item>
@@ -745,19 +745,9 @@
         </spacer>
        </item>
        <item>
-        <widget class="QLabel" name="shadowSizeHint">
+        <widget class="QLabel" name="label_16">
          <property name="text">
-          <string>* Limited by the decoration expanded geometry</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="shadowMemoryHint">
-         <property name="text">
-          <string>* Extending the margins can increase graphics memory use.</string>
-         </property>
-         <property name="wordWrap">
-          <bool>true</bool>
+          <string>* Without extension, the window margins limit the shadow size.</string>
          </property>
         </widget>
        </item>
@@ -2488,6 +2478,30 @@
        <item>
         <layout class="QVBoxLayout" name="windowListColumn">
          <item>
+          <widget class="QCheckBox" name="kcfg_ShadowFollowRules">
+           <property name="text">
+            <string>Use the same rules for custom shadows</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="ruleTarget">
+           <item>
+            <property name="text">
+             <string>Rounded corners and outlines</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Custom shadows</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+         <item>
           <widget class="QLabel" name="label">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Minimum" vsizetype="Maximum">
@@ -2673,7 +2687,27 @@
               </widget>
              </item>
              <item>
+              <widget class="QCheckBox" name="kcfg_ShadowIncludeNormalWindows">
+               <property name="text">
+                <string>Include all normal windows</string>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="QCheckBox" name="kcfg_IncludeDialogs">
+               <property name="text">
+                <string>Include all dialogs</string>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="kcfg_ShadowIncludeDialogs">
                <property name="text">
                 <string>Include all dialogs</string>
                </property>
@@ -2697,6 +2731,9 @@
                 <bool>false</bool>
                </property>
               </widget>
+             </item>
+             <item>
+              <widget class="QListWidget" name="ShadowInclusionList"/>
              </item>
             </layout>
            </item>
@@ -2790,6 +2827,9 @@
                 <bool>false</bool>
                </property>
               </widget>
+             </item>
+             <item>
+              <widget class="QListWidget" name="ShadowExclusionList"/>
              </item>
             </layout>
            </item>

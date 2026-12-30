@@ -183,8 +183,8 @@ void ShapeCorners::WindowManager::checkTiled()
 {
     TileChecker::clearTiles();
 
-    // If both tile options are disabled, skip checking
-    if (!Config::disableRoundTile() && !Config::disableOutlineTile()) {
+    // 自定义阴影也需要识别平铺状态。
+    if (!Config::disableRoundTile() && !Config::disableOutlineTile() && Config::useNativeDecorationShadows()) {
         return;
     }
 

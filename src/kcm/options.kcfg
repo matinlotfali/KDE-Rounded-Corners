@@ -35,7 +35,18 @@
             <default>true</default>
         </entry>
         <entry name="ExpandShadow" type="Bool">
-            <default>false</default>
+            <default>true</default>
+        </entry>
+        <entry name="ShadowFollowRules" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="ShadowInclusions" type="StringList"/>
+        <entry name="ShadowExclusions" type="StringList"/>
+        <entry name="ShadowIncludeNormalWindows" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="ShadowIncludeDialogs" type="Bool">
+            <default>true</default>
         </entry>
         <entry name="ShadowSize" type="UInt">
             <default>60</default>

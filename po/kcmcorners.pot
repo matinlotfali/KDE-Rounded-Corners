@@ -111,12 +111,6 @@ msgstr ""
 msgid "Use Custom Shadows"
 msgstr ""
 
-#. i18n: file: src/kcm/KCM.ui:260
-#. i18n: ectx: property (text), widget (QCheckBox, kcfg_ExpandShadow)
-#, kde-format
-msgid "Extend custom shadows beyond the window margins"
-msgstr ""
-
 #. i18n: file: src/kcm/KCM.ui:168
 #. i18n: ectx: property (title), widget (QGroupBox, activeShadowGroupBox)
 #: rc.cpp:42
@@ -564,17 +558,18 @@ msgstr ""
 msgid "Use Custom Color"
 msgstr ""
 
-#. i18n: file: src/kcm/KCM.ui:646
-#. i18n: ectx: property (text), widget (QLabel, shadowSizeHint)
-#: rc.cpp:204
+#. i18n: file: src/kcm/KCM.ui:257
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_ExpandShadow)
+#: rc.cpp:57
 #, kde-format
-msgid "* Limited by the decoration expanded geometry"
+msgid "Extend custom shadows beyond the window margins"
 msgstr ""
 
-#. i18n: file: src/kcm/KCM.ui:757
-#. i18n: ectx: property (text), widget (QLabel, shadowMemoryHint)
+#. i18n: file: src/kcm/KCM.ui:750
+#. i18n: ectx: property (text), widget (QLabel, label_16)
+#: rc.cpp:222
 #, kde-format
-msgid "* Extending the margins can increase graphics memory use."
+msgid "* Without extension, the window margins limit the shadow size."
 msgstr ""
 
 #. i18n: file: src/kcm/KCM.ui:654
@@ -657,6 +652,27 @@ msgstr ""
 #: rc.cpp:552
 #, kde-format
 msgid "Inclusions && Exclusions"
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:2483
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_ShadowFollowRules)
+#: rc.cpp:807
+#, kde-format
+msgid "Use the same rules for custom shadows"
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:2494
+#. i18n: ectx: property (text), item, widget (QComboBox, ruleTarget)
+#: rc.cpp:810
+#, kde-format
+msgid "Rounded corners and outlines"
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:2499
+#. i18n: ectx: property (text), item, widget (QComboBox, ruleTarget)
+#: rc.cpp:813
+#, kde-format
+msgid "Custom shadows"
 msgstr ""
 
 #. i18n: file: src/kcm/KCM.ui:1642

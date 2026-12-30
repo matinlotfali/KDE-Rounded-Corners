@@ -76,7 +76,7 @@ namespace ShapeCorners {
         /**
          * @brief Loads the UI elements from the configuration.
          */
-        void load_ui() const;
+        void load_ui(bool resetRules = false) const;
 
         /**
          * @brief Returns the palette used by the widget.

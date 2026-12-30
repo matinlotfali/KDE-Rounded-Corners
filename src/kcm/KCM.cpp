@@ -71,28 +71,16 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
     connect(ui->kcfg_ActiveShadowUsePalette, &QRadioButton::toggled, this, &KCM::update_colors);
     connect(ui->kcfg_InactiveShadowUsePalette, &QRadioButton::toggled, this, &KCM::update_colors);
 
-    // Enable/disable shadow controls based on native decoration shadow usage
     const auto updateShadowControls = [this](bool native) {
-        const bool useCustomShadows = !native;
-        ui->UseCustomShadows->setChecked(useCustomShadows);
-        ui->activeShadowGroupBox->setEnabled(useCustomShadows);
-        ui->inactiveShadowGroupBox->setEnabled(useCustomShadows);
-        ui->kcfg_ExpandShadow->setEnabled(useCustomShadows);
+        ui->UseCustomShadows->setChecked(!native);
+        ui->activeShadowGroupBox->setEnabled(!native);
+        ui->inactiveShadowGroupBox->setEnabled(!native);
+        ui->kcfg_ExpandShadow->setEnabled(!native);
     };
     connect(ui->kcfg_UseNativeDecorationShadows, &QRadioButton::toggled, this, updateShadowControls);
     updateShadowControls(ui->kcfg_UseNativeDecorationShadows->isChecked());
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
-    const auto updateShadowHint = [this] {
-        const bool extended = ui->UseCustomShadows->isChecked() && ui->kcfg_ExpandShadow->isChecked();
-        ui->shadowSizeHint->setVisible(!extended);
-        ui->shadowMemoryHint->setVisible(extended);
-    };
-    connect(ui->kcfg_ExpandShadow, &QCheckBox::toggled, this, updateShadowHint);
-    connect(ui->UseCustomShadows, &QRadioButton::toggled, this, updateShadowHint);
-    updateShadowHint();
-#else
+#ifndef SHAPECORNERS_CAN_EXPAND
     ui->kcfg_ExpandShadow->hide();
-    ui->shadowMemoryHint->hide();
 #endif
 
     // Enable/disable the squircleness control based on whether squircle corners are used
@@ -147,34 +135,48 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
 
     // Connect window list and inclusion/exclusion controls
     connect(ui->refreshButton, &QPushButton::pressed, this, &KCM::update_windows);
-    connect(ui->includeButton, &QPushButton::pressed, [this] {
-        // Add selected window to inclusion list if not already present
-        if (const auto *const item = ui->currentWindowList->currentItem();
-            item != nullptr && !item->text().isEmpty() &&
-            ui->InclusionList->findItems(item->text(), Qt::MatchExactly).empty()) {
-            ui->InclusionList->addItem(item->text());
-            markAsChanged();
+    const auto showRules = [this](int index) {
+        const bool shadow = index == 1;
+        ui->kcfg_IncludeNormalWindows->setVisible(!shadow);
+        ui->kcfg_IncludeDialogs->setVisible(!shadow);
+        ui->InclusionList->setVisible(!shadow);
+        ui->ExclusionList->setVisible(!shadow);
+        ui->kcfg_ShadowIncludeNormalWindows->setVisible(shadow);
+        ui->kcfg_ShadowIncludeDialogs->setVisible(shadow);
+        ui->ShadowInclusionList->setVisible(shadow);
+        ui->ShadowExclusionList->setVisible(shadow);
+    };
+    const auto linkRules = [this](bool linked) {
+        if (linked) {
+            ui->ruleTarget->setCurrentIndex(0);
         }
-    });
-    connect(ui->excludeButton, &QPushButton::pressed, [this] {
-        // Add selected window to exclusion list if not already present
-        if (const auto *const item = ui->currentWindowList->currentItem();
-            item != nullptr && !item->text().isEmpty() &&
-            ui->ExclusionList->findItems(item->text(), Qt::MatchExactly).empty()) {
-            ui->ExclusionList->addItem(item->text());
-            markAsChanged();
-        }
-    });
-    connect(ui->deleteIncludeButton, &QPushButton::pressed, [this] {
-        // Remove selected item from inclusion list
-        ui->InclusionList->takeItem(ui->InclusionList->currentRow());
-        markAsChanged();
-    });
-    connect(ui->deleteExcludeButton, &QPushButton::pressed, [this] {
-        // Remove selected item from exclusion list
-        ui->ExclusionList->takeItem(ui->ExclusionList->currentRow());
-        markAsChanged();
-    });
+        ui->ruleTarget->setEnabled(!linked);
+    };
+    connect(ui->ruleTarget, &QComboBox::currentIndexChanged, this, showRules);
+    connect(ui->kcfg_ShadowFollowRules, &QCheckBox::toggled, this, linkRules);
+    linkRules(ui->kcfg_ShadowFollowRules->isChecked());
+    showRules(ui->ruleTarget->currentIndex());
+
+    const auto wireList = [this](QPushButton *add, QPushButton *remove, QListWidget *shape, QListWidget *shadow) {
+        const auto target = [this, shape, shadow] { return ui->ruleTarget->currentIndex() == 1 ? shadow : shape; };
+        connect(add, &QPushButton::clicked, this, [this, target] {
+            const auto *item = ui->currentWindowList->currentItem();
+            auto *list = target();
+            if (item && !item->text().isEmpty() && list->findItems(item->text(), Qt::MatchExactly).isEmpty()) {
+                list->addItem(item->text());
+                markAsChanged();
+            }
+        });
+        connect(remove, &QPushButton::clicked, this, [this, target] {
+            auto *list = target();
+            if (list->currentRow() >= 0) {
+                delete list->takeItem(list->currentRow());
+                markAsChanged();
+            }
+        });
+    };
+    wireList(ui->includeButton, ui->deleteIncludeButton, ui->InclusionList, ui->ShadowInclusionList);
+    wireList(ui->excludeButton, ui->deleteExcludeButton, ui->ExclusionList, ui->ShadowExclusionList);
 
     // Enable/disable animation
     connect(ui->AnimationCheckbox, &QRadioButton::toggled, [this](const bool checked) {
@@ -186,19 +188,17 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
 
 void ShapeCorners::KCM::save()
 {
-    // Gather inclusion list from UI and save to config
-    QStringList inclusions;
-    for (int i = 0; i < ui->InclusionList->count(); ++i) {
-        inclusions.push_back(ui->InclusionList->item(i)->text());
-    }
-    config.setInclusions(inclusions);
-
-    // Gather exclusion list from UI and save to config
-    QStringList exclusions;
-    for (int i = 0; i < ui->ExclusionList->count(); ++i) {
-        exclusions.push_back(ui->ExclusionList->item(i)->text());
-    }
-    config.setExclusions(exclusions);
+    const auto entries = [](const QListWidget *list) {
+        QStringList values;
+        for (int i = 0; i < list->count(); ++i) {
+            values.append(list->item(i)->text());
+        }
+        return values;
+    };
+    config.setInclusions(entries(ui->InclusionList));
+    config.setExclusions(entries(ui->ExclusionList));
+    config.setShadowInclusions(entries(ui->ShadowInclusionList));
+    config.setShadowExclusions(entries(ui->ShadowExclusionList));
 
     // Set animation duration based on its checkbox
     if (!ui->kcfg_AnimationDuration->isEnabled()) {
@@ -305,11 +305,8 @@ void ShapeCorners::KCM::update_windows() const
     }
 
     // Clear and repopulate the window list table
-    ui->currentWindowList->clear();
+    ui->currentWindowList->clearContents();
     ui->currentWindowList->setRowCount(static_cast<int>(array.size()));
-    ui->currentWindowList->setColumnCount(3);
-    ui->currentWindowList->setHorizontalHeaderLabels(
-            {QStringLiteral("Class 1"), QStringLiteral("Class 2"), QStringLiteral("Caption")});
 
     // Fill the table with window class and caption data
     for (int i = 0; i < array.size(); ++i) {
@@ -318,8 +315,8 @@ void ShapeCorners::KCM::update_windows() const
         const auto caption     = obj.value(QStringLiteral("caption")).toString();
 
         const auto  windowClassSplit = windowClass.split(QChar(QChar::Space));
-        const auto &class1           = windowClassSplit.at(0);
-        const auto &class2           = windowClassSplit.at(1);
+        const auto &class1           = windowClassSplit.value(0);
+        const auto &class2           = windowClassSplit.value(1);
 
         ui->currentWindowList->setItem(i, 0, new QTableWidgetItem(class1));
         ui->currentWindowList->setItem(i, 1, new QTableWidgetItem(class2));
@@ -353,9 +350,6 @@ void ShapeCorners::KCM::load()
     // Load settings from config and update UI
     KCModule::load();
     config.load();
-    if (!config.useNativeDecorationShadows()) {
-        ui->UseCustomShadows->setChecked(true);
-    }
     load_ui();
 }
 
@@ -363,18 +357,22 @@ void ShapeCorners::KCM::defaults()
 {
     // Reset widgets to defaults, keeping the saved config as the baseline for Apply
     KCModule::defaults();
-    load_ui();
+    load_ui(true);
     markAsChanged();
 }
 
-void ShapeCorners::KCM::load_ui() const
+void ShapeCorners::KCM::load_ui(bool resetRules) const
 {
-    // Clear and repopulate inclusion/exclusion lists from config
     ui->InclusionList->clear();
     ui->ExclusionList->clear();
-
-    ui->InclusionList->addItems(config.inclusions());
-    ui->ExclusionList->addItems(config.exclusions());
+    ui->ShadowInclusionList->clear();
+    ui->ShadowExclusionList->clear();
+    if (!resetRules) {
+        ui->InclusionList->addItems(config.inclusions());
+        ui->ExclusionList->addItems(config.exclusions());
+        ui->ShadowInclusionList->addItems(config.shadowInclusions());
+        ui->ShadowExclusionList->addItems(config.shadowExclusions());
+    }
 
     // Set outline group checkboxes based on thickness values
     ui->primaryOutline->setChecked(ui->kcfg_OutlineThickness->value() > 0);
