@@ -41,7 +41,7 @@ ShapeCorners::Effect::Effect()
     // If the shader is valid, create the window manager and connect the windowAdded signal.
     if (m_shaderManager.IsValid()) {
         // Create the window manager with the inactive configuration.
-        m_windowManager = std::make_unique<WindowManager>();
+        m_windowManager = std::make_unique<WindowManager>(m_shaderManager.supportsEdgeSampling());
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
         // Connect the windowVisibleChanged signal to release the offscreen textures of hidden windows.

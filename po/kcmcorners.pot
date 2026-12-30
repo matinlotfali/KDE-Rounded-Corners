@@ -565,6 +565,36 @@ msgstr ""
 msgid "Extend custom shadows beyond the window margins"
 msgstr ""
 
+#. i18n: file: src/kcm/KCM.ui:267
+#. i18n: ectx: property (toolTip), widget (QCheckBox, kcfg_SkipTransparentEdges)
+#: rc.cpp:60
+#, kde-format
+msgid ""
+"Keep the application's own shadow when the midpoint of each window edge is "
+"fully transparent."
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:270
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_SkipTransparentEdges)
+#: rc.cpp:63
+#, kde-format
+msgid "Skip custom shadows on windows with transparent edges"
+msgstr ""
+
+#: src/kcm/KCM.cpp:202
+#, kde-format
+msgid ""
+"Cannot verify edge sampling. This option may have no effect. Check that the "
+"updated effect is running in KWin."
+msgstr ""
+
+#: src/kcm/KCM.cpp:223
+#, kde-format
+msgid ""
+"KWin cannot sample window edges. This option has no effect. Custom shadows "
+"remain unchanged."
+msgstr ""
+
 #. i18n: file: src/kcm/KCM.ui:750
 #. i18n: ectx: property (text), widget (QLabel, label_16)
 #: rc.cpp:222

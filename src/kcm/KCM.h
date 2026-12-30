@@ -63,6 +63,9 @@ namespace ShapeCorners {
         void outline_group_toggled(bool value) const;
 
     private:
+        void updateEdgeSamplingStatus();
+        unsigned samplingRequest = 0;
+
         /**
          * @brief Pointer to the UI form.
          */

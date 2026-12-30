@@ -871,6 +871,36 @@ msgstr "刷新"
 msgid "Extend custom shadows beyond the window margins"
 msgstr "为自定义阴影扩展窗口绘制区域"
 
+#. i18n: file: src/kcm/KCM.ui:267
+#. i18n: ectx: property (toolTip), widget (QCheckBox, kcfg_SkipTransparentEdges)
+#: rc.cpp:60
+#, kde-format
+msgid ""
+"Keep the application's own shadow when the midpoint of each window edge is "
+"fully transparent."
+msgstr "只检查窗口四边的中点。四个中点都完全透明时，保留应用原有阴影，不再叠加插件阴影。"
+
+#. i18n: file: src/kcm/KCM.ui:270
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_SkipTransparentEdges)
+#: rc.cpp:63
+#, kde-format
+msgid "Skip custom shadows on windows with transparent edges"
+msgstr "透明边缘窗口不绘制阴影"
+
+#: src/kcm/KCM.cpp:202
+#, kde-format
+msgid ""
+"Cannot verify edge sampling. This option may have no effect. Check that the "
+"updated effect is running in KWin."
+msgstr "无法确认窗口边缘采样是否可用，此开关可能无效。请检查 KWin 是否已加载新版特效。"
+
+#: src/kcm/KCM.cpp:223
+#, kde-format
+msgid ""
+"KWin cannot sample window edges. This option has no effect. Custom shadows "
+"remain unchanged."
+msgstr "当前 KWin 无法采样窗口边缘，此开关无效。自定义阴影保持原样。"
+
 msgid "* Without extension, the window margins limit the shadow size."
 msgstr "* 关闭扩展后，阴影尺寸受窗口原有边距限制。"
 

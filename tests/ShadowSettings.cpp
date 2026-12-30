@@ -5,6 +5,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
+#include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
 #include <QRadioButton>
@@ -34,6 +35,8 @@ int main(int argc, char **argv)
     auto *form = module->widget();
     auto *linked = form->findChild<QCheckBox *>(QStringLiteral("kcfg_ShadowFollowRules"));
     auto *extend = form->findChild<QCheckBox *>(QStringLiteral("kcfg_ExpandShadow"));
+    auto *skipEdges = form->findChild<QCheckBox *>(QStringLiteral("kcfg_SkipTransparentEdges"));
+    auto *notice = form->findChild<QLabel *>(QStringLiteral("edgeSamplingNotice"));
     auto *target = form->findChild<QComboBox *>(QStringLiteral("ruleTarget"));
     auto *shadow = form->findChild<QListWidget *>(QStringLiteral("ShadowExclusionList"));
     auto *shape = form->findChild<QListWidget *>(QStringLiteral("ExclusionList"));
@@ -43,11 +46,24 @@ int main(int argc, char **argv)
         !linked->isChecked() || target->isEnabled() || extend->isEnabled()) {
         qFatal("Invalid default shadow controls");
     }
+    if (!skipEdges || !notice || skipEdges->isChecked() || skipEdges->isEnabled() || !notice->isHidden()) {
+        qFatal("Invalid transparent edge defaults");
+    }
     form->findChild<QRadioButton *>(QStringLiteral("UseCustomShadows"))->click();
     if (!extend->isEnabled() || !extend->isChecked()) {
         qFatal("Custom shadows failed to enable extension");
     }
     extend->click();
+    skipEdges->click();
+    app.processEvents();
+    if (!skipEdges->isChecked() || notice->isHidden() || notice->text().isEmpty()) {
+        qFatal("Expected a warning when KWin is unreachable");
+    }
+    skipEdges->click();
+    if (!notice->isHidden()) {
+        qFatal("Stale warning after disabling the option");
+    }
+    skipEdges->click();
     linked->click();
     target->setCurrentIndex(1);
     normal->click();
@@ -62,7 +78,11 @@ int main(int argc, char **argv)
     }
     module->save();
     shadow->clear();
+    skipEdges->click();
     module->load();
+    if (!skipEdges->isChecked() || !skipEdges->isEnabled() || notice->isHidden()) {
+        qFatal("Transparent edge setting failed to reload");
+    }
     if (linked->isChecked() || normal->isChecked() || shadow->count() != 1 || !extend->isEnabled() || extend->isChecked()) {
         qFatal("Shadow rules did not survive save and reload");
     }
@@ -77,6 +97,9 @@ int main(int argc, char **argv)
         qFatal("Shared rules overwrote the saved independent rules");
     }
     module->defaults();
+    if (skipEdges->isChecked() || !notice->isHidden()) {
+        qFatal("Transparent edge defaults did not clear the warning");
+    }
     if (!linked->isChecked() || !normal->isChecked() || shadow->count() || shape->count() || !extend->isChecked()) {
         qFatal("Defaults failed to reset shadow settings");
     }

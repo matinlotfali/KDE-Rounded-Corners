@@ -1,5 +1,11 @@
 #include "shapecorners_shadows.glsl"
 
+#ifdef SAMPLE_WINDOW_EDGES
+flat in int transparentEdges;
+#else
+const int transparentEdges = 0;
+#endif
+
 bool is_within(float point, float a, float b) { return (point >= min(a, b) && point <= max(a, b)); }
 bool is_within(vec2 point, vec2 corner_a, vec2 corner_b)
 {
@@ -273,13 +279,14 @@ vec4 run(vec2 texcoord0, vec4 tex)
         tex = fillOwnCorner(coord0, tex);
     }
 
-    if (tex.a == 0.0 && !(expandShadow && outside)) {
+    if (tex.a == 0.0 && !(expandShadow && outside && transparentEdges == 0)) {
         return tex;
     }
 
     float r = max(radius, outlineThickness);
 
-    vec4 coord_shadowColor = getShadow(coord0, r, tex);
+    // 只跳过插件阴影。保留客户自行绘制的外侧像素，内侧仍参与圆角裁切。
+    vec4 coord_shadowColor = transparentEdges != 0 ? (outside ? tex : vec4(0.0)) : getShadow(coord0, r, tex);
     if (r == 0.0 && !hasSecondOutline() && !hasOuterOutline()) {
         return outside ? coord_shadowColor : tex;
     }

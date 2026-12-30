@@ -262,6 +262,23 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="kcfg_SkipTransparentEdges">
+         <property name="toolTip">
+          <string>Keep the application's own shadow when the midpoint of each window edge is fully transparent.</string>
+         </property>
+         <property name="text">
+          <string>Skip custom shadows on windows with transparent edges</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="edgeSamplingNotice">
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="customShadowsHorizontalLayout">
          <item>
           <widget class="QGroupBox" name="activeShadowGroupBox">
