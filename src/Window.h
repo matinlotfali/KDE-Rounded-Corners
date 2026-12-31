@@ -98,6 +98,9 @@ namespace ShapeCorners
         [[nodiscard]]
         bool isActive() const;
 
+        [[nodiscard]]
+        bool hasCustomShadow() const;
+
         /**
          * @brief Checks if the window should have rounded corners.
          * @return True if the window has rounded corners.

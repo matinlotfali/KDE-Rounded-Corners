@@ -56,6 +56,11 @@ bool ShapeCorners::Window::hasRoundCorners() const
     return true;
 }
 
+bool ShapeCorners::Window::hasCustomShadow() const
+{
+    return !Config::useNativeDecorationShadows() && !w->isFullScreen() && !isMaximized && !isTiled;
+}
+
 bool ShapeCorners::Window::hasOutline() const
 {
     if (w->isFullScreen()) {

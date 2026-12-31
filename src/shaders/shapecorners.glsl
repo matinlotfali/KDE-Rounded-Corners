@@ -176,8 +176,7 @@ const float ownCornerDepth = 4.0;  // How far inside an edge `fillOwnCorner()` n
  */
 vec4 fillOwnCorner(vec2 coord0, vec4 tex)
 {
-    if (!is_within(coord0, vec2(0.0), windowSize)) {
-        // the shadow
+    if (radius <= 0.0 || !is_within(coord0, vec2(0.0), windowSize)) {
         return tex;
     }
     if (windowSize.x < 2.0 * radius || windowSize.y < 2.0 * radius) {
@@ -279,6 +278,9 @@ vec4 run(vec2 texcoord0, vec4 tex)
     float r = max(radius, outlineThickness);
 
     vec4 coord_shadowColor = getShadow(coord0, r, tex);
+    if (r == 0.0 && !hasSecondOutline() && !hasOuterOutline()) {
+        return is_within(coord0, vec2(0.0), windowSize) ? tex : coord_shadowColor;
+    }
 
     /*
         Split the window into these sections below. They will have a different center of circle for rounding.

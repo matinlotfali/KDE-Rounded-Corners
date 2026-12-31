@@ -113,6 +113,7 @@ classDiagram
             -isExcluded: bool
             isActive()
             hasRoundCorners()
+            hasCustomShadow()
             hasOutline()
             hasEffect()
             toJson()
