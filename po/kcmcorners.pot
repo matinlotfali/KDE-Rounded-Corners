@@ -647,6 +647,27 @@ msgstr ""
 msgid "Inclusions && Exclusions"
 msgstr ""
 
+#. i18n: file: src/kcm/KCM.ui:2483
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_ShadowFollowRules)
+#: rc.cpp:807
+#, kde-format
+msgid "Use the same rules for custom shadows"
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:2494
+#. i18n: ectx: property (text), item, widget (QComboBox, ruleTarget)
+#: rc.cpp:810
+#, kde-format
+msgid "Rounded corners and outlines"
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:2499
+#. i18n: ectx: property (text), item, widget (QComboBox, ruleTarget)
+#: rc.cpp:813
+#, kde-format
+msgid "Custom shadows"
+msgstr ""
+
 #. i18n: file: src/kcm/KCM.ui:1642
 #. i18n: ectx: property (text), widget (QPushButton, includeButton)
 #: rc.cpp:555
