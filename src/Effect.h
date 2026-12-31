@@ -96,6 +96,7 @@ namespace ShapeCorners
 
         /**
          * @brief Draws the window with the effect applied.
+         * @param device The render device that draws the window.
          * @param RenderTarget The render target.
          * @param viewport The render viewport.
          * @param w The effect window.
@@ -108,6 +109,9 @@ namespace ShapeCorners
 #else
         void drawWindow(
 #endif // KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 80)
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 8, 80)
+                KWin::RenderDevice *device,
+#endif
                 const KWin::RenderTarget &RenderTarget, const KWin::RenderViewport &viewport, KWin::EffectWindow *w,
                 int mask,
 #if KWIN_EFFECT_API_VERSION >= 237
@@ -165,9 +169,19 @@ namespace ShapeCorners
          */
         void windowAdded(KWin::EffectWindow *kwindow);
 
+        /**
+         * @brief Keeps a window redirected only while it is shown, so a hidden window holds no offscreen texture.
+         * @param kwindow The effect window that was shown or hidden.
+         * @param visible True if the window is shown now, false if it is hidden.
+         */
+        void windowVisibleChanged(KWin::EffectWindow *kwindow, bool visible);
+
     private:
+#if defined(KWIN_X11) || KWIN_PLUGIN_VERSION_NUM < QT_VERSION_CHECK(6, 3, 90)
         /// Timestamp of the last config reload.
         std::chrono::system_clock::time_point lastConfigReloadTime = std::chrono::system_clock::time_point::min();
+#endif
+
         /// Manages the shader used for rounded corners.
         Shader m_shaderManager;
         /// Manages the windows affected by the effect.

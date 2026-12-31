@@ -12,6 +12,10 @@
 #include "TileChecker.h"
 #include "Window.h"
 
+#if KWIN_EFFECT_API_VERSION >= 237
+#include <scene/windowitem.h>
+#endif
+
 /**
  * @brief Pointer to the singleton instance of WindowManager.
  */
@@ -111,6 +115,13 @@ bool ShapeCorners::WindowManager::addWindow(KWin::EffectWindow *kwindow)
     // Minimizing and desktop membership changes update the tiled state.
     connect(kwindow, &KWin::EffectWindow::minimizedChanged, this, &WindowManager::checkTiled);
     connect(kwindow, &KWin::EffectWindow::windowDesktopsChanged, this, &WindowManager::checkTiled);
+#if KWIN_EFFECT_API_VERSION >= 237
+    // KWin reports visibility changes on the scene item of each window.
+    // An effect that animates the window out makes the item visible again until the animation ends.
+    const auto *const item = kwindow->windowItem();
+    connect(item, &KWin::Item::visibleChanged, this,
+            [this, kwindow, item] { Q_EMIT windowVisibleChanged(kwindow, item->isVisible()); });
+#endif // KWIN_EFFECT_API_VERSION >= 237
 
     // Update tiling and maximized state for the new window
     windowResized(kwindow, QRectF());

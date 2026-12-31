@@ -156,8 +156,122 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     return mix(coord_shadowColor, tex, antialiasing);
 }
 
+const float ownCornerReach = 24.0; // How far from a window corner `fillOwnCorner()` fills, in logical pixels.
+const float ownCornerDepth = 4.0;  // How far inside an edge `fillOwnCorner()` needs opaque contents, in logical pixels.
+
+/*
+ *  \brief Fills the corner of a window that rounds its own corners with a larger radius than this effect, like
+ *         a client-side decorated window (Chromium, Electron and libadwaita apps draw their own frame). Between
+ *         the app's corner and this effect's corner the app leaves its own shadow or nothing, which would show as
+ *         a gap between the window and its outline. Such a pixel takes the color the app draws along the nearer
+ *         edge of the window, just past the corner and as deep inside the edge as the pixel is inside this
+ *         effect's shape. So a border the app draws along its edge, often a translucent one, goes on around the
+ *         corner. Beside a bar along the top or bottom edge, or a strip along the side, it takes the color of the
+ *         edge that the bar or strip runs along. Nothing changes unless the app leaves the very corner empty, and
+ *         both edges there are opaque `ownCornerDepth` inside and not empty at the very edge. So square and
+ *         translucent windows and windows with a transparent margin inside their frame stay as they are.
+ *  \param coord0: The XY point, in window-frame pixels (see tex_to_pixel).
+ *  \param tex: The RGBA color of the pixel, premultiplied.
+ *  \return The RGBA color to use instead of tex.
+ */
+vec4 fillOwnCorner(vec2 coord0, vec4 tex)
+{
+    if (!is_within(coord0, vec2(0.0), windowSize)) {
+        // the shadow
+        return tex;
+    }
+    if (windowSize.x < 2.0 * radius || windowSize.y < 2.0 * radius) {
+        // too small for this effect's corners, and the `clamp()` below would be undefined
+        return tex;
+    }
+
+    vec2 center = clamp(coord0, vec2(radius), windowSize - vec2(radius));
+    if (shape_distance(coord0, center, radius) > radius + 0.5) {
+        // outside this effect's corner
+        return tex;
+    }
+
+    // the nearest window corner, the way into the window from it, and the pixel's distance from the two edges there
+    vec2 far    = step(windowSize * 0.5, coord0);
+    vec2 corner = far * windowSize;
+    vec2 inward = 1.0 - 2.0 * far;
+    vec2 depth  = abs(coord0 - corner);
+    vec2 reach  = min(vec2(max(radius, ownCornerReach * displayScale)), windowSize * 0.5);
+    if (depth.x > reach.x || depth.y > reach.y) {
+        // away from the corners, where an app that rounds its own corners draws straight edges
+        return tex;
+    }
+
+    vec4 cornerPixel = texture2D(sampler, pixel_to_tex(corner + inward * 0.5));
+    if (cornerPixel.a > 0.3) {
+        // a square corner, because an app that rounds its own corners leaves this pixel empty except for its shadow
+        return tex;
+    }
+
+    // what the app draws along both edges, just past the corner
+    vec2 inside     = min(vec2(ownCornerDepth * displayScale), reach - 0.5);
+    vec4 horizontal = texture2D(sampler, pixel_to_tex(corner + inward * vec2(reach.x + 0.5, inside.y)));
+    vec4 vertical   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(inside.x, reach.y + 0.5)));
+    if (horizontal.a < 0.996 || vertical.a < 0.996) {
+        // a translucent window, or a transparent margin inside the frame
+        return tex;
+    }
+
+    // what the app draws between the pixel and the nearer edge, as deep inside the edge as both samples
+    vec2 outward = depth.y <= depth.x ? vec2(depth.x, inside.y) : vec2(inside.x, depth.y);
+    if (all(greaterThan(depth, inside)) && texture2D(sampler, pixel_to_tex(corner + inward * outward)).a >= 0.996) {
+        // the contents of a translucent window, inside its opaque border
+        return tex;
+    }
+
+    // the window's outermost pixels beside both samples, which a transparent margin leaves empty
+    vec4 horizontalEdge = texture2D(sampler, pixel_to_tex(corner + inward * vec2(reach.x + 0.5, 0.5)));
+    vec4 verticalEdge   = texture2D(sampler, pixel_to_tex(corner + inward * vec2(0.5, reach.y + 0.5)));
+    if (horizontalEdge.a < 0.004 || verticalEdge.a < 0.004) {
+        // a transparent margin thinner than `ownCornerDepth`
+        return tex;
+    }
+
+    // how deep the pixel is inside this effect's shape, at least half a pixel to not pick up the shadow
+    float pixelDepth = center == coord0 ? min(depth.x, depth.y) : radius - shape_distance(coord0, center, radius);
+    pixelDepth       = max(pixelDepth, 0.5);
+
+    // the nearer edge at that depth, so a border the app draws along its edge goes on around the corner
+    vec2 horizontalAt   = vec2(reach.x + 0.5, pixelDepth);
+    vec2 verticalAt     = vec2(pixelDepth, reach.y + 0.5);
+    bool nearHorizontal = depth.y <= depth.x;
+    vec4 edge = texture2D(sampler, pixel_to_tex(corner + inward * (nearHorizontal ? horizontalAt : verticalAt)));
+    if (tex.a >= edge.a) {
+        // already as opaque as the app draws that edge, such as its straight edge beside its own corner
+        return tex;
+    }
+
+    if (any(greaterThan(abs(horizontal - vertical), vec4(0.004)))) {
+        // a bar or a side strip narrower than the reach, which ends before one of the samples, so take the edge it
+        // runs along: it is a bar if the top or bottom edge differs from the contents further inside
+        vec4 further = texture2D(sampler, pixel_to_tex(corner + inward * (reach + 0.5)));
+        bool bar     = any(greaterThan(abs(horizontal - further), vec4(0.004)));
+        if (bar != nearHorizontal) {
+            edge = texture2D(sampler, pixel_to_tex(corner + inward * (bar ? horizontalAt : verticalAt)));
+        }
+    }
+
+    // plainly: blending the pixel over the edge would let the app's own shadow darken it
+    return tex.a < edge.a ? edge : tex;
+}
+
 vec4 run(vec2 texcoord0, vec4 tex)
 {
+    /* Since `texcoord0` is ranging from {0.0, 0.0} to {1.0, 1.0} is not pixel intuitive,
+     * I am changing the range to become from {0.0, 0.0} to {width, height}
+     * in a way that {0,0} is the top-left of the window and not its shadow.
+     * This means areas with negative numbers and areas beyond windowSize is considered part of the shadow. */
+    vec2 coord0 = tex_to_pixel(texcoord0);
+
+    if (tex.a < 1.0) {
+        tex = fillOwnCorner(coord0, tex);
+    }
+
     // KWin clips a window with a border radius to its corners, leaving transparent pixels inside
     // the frame. Those still need an outline and shadow, so only skip them on other windows.
     if (!borderRadiusApplied && tex.a == 0.0) {
@@ -165,12 +279,6 @@ vec4 run(vec2 texcoord0, vec4 tex)
     }
 
     float r = max(radius, outlineThickness);
-
-    /* Since `texcoord0` is ranging from {0.0, 0.0} to {1.0, 1.0} is not pixel intuitive,
-     * I am changing the range to become from {0.0, 0.0} to {width, height}
-     * in a way that {0,0} is the top-left of the window and not its shadow.
-     * This means areas with negative numbers and areas beyond windowSize is considered part of the shadow. */
-    vec2 coord0 = tex_to_pixel(texcoord0);
 
     vec4 coord_shadowColor = getShadow(coord0, r, tex);
 

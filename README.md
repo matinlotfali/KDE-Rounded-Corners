@@ -71,6 +71,8 @@ This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See
 - Support for language translations - by [VictorR2007](https://github.com/VictorR2007) (See [How to add more translations?](#how-to-add-more-languages-to-the-translation))
 - Squircle corner shape - by [zxsleebu](https://github.com/zxsleebu) (See [#503](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/503))
 - Linear gradient outlines with two color stops and an adjustable angle (See [#522](https://github.com/matinlotfali/KDE-Rounded-Corners/issues/522))
+- Release offscreen textures of hidden windows - by [kkkzbh](https://github.com/kkkzbh) (See [#579](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/579))
+- Fill the corners of windows that round their own corners - by [n4n0GH](https://github.com/n4n0GH) (See [#572](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/572))
 - Round ext-background-effect-v1 blur regions on Wayland - by [SkyShadowHero](https://github.com/SkyShadowHero)
 
 <a href="https://github.com/matinlotfali/KDE-Rounded-Corners/graphs/contributors">
@@ -101,7 +103,7 @@ Copr package at [matinlotfali/KDE-Rounded-Corners](https://copr.fedorainfracloud
 
 ```bash
 sudo dnf copr enable matinlotfali/KDE-Rounded-Corners
-sudo dnf install kwin-effect-roundcorners # or kwin-effect-roundcorners-x11 
+sudo dnf install kwin-effect-roundcorners # or kwin-effect-roundcorners-x11 on Fedora 43
 ```
 
 On openSUSE, add the same Copr repository with zypper. On Leap 16, replace both `opensuse-tumbleweed` parts of the URL with `opensuse-leap-16.0`.
@@ -192,7 +194,7 @@ If you are building for X11, use the command `cmake .. -DKWIN_X11=ON` instead of
 
 This build also needs the KWin X11 development package:
 - `kwin-x11-dev` on Debian Sid, Kubuntu 26.04 and KDE Neon
-- `kwin-x11-devel` on Fedora
+- `kwin-x11-devel` on Fedora 43
 - `kwin6-x11-devel` on openSUSE Leap 16
 - `kwin-x11` from the AUR on Arch
 
