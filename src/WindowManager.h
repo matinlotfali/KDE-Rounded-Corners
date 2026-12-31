@@ -49,7 +49,7 @@ namespace ShapeCorners
         /**
          * @brief Constructs the WindowManager, registers D-Bus, and adds existing windows.
          */
-        explicit WindowManager();
+        explicit WindowManager(bool edgeSamplingAvailable);
 
         /**
          * Singleton instance access method.
@@ -95,6 +95,8 @@ namespace ShapeCorners
         [[nodiscard]]
         QString get_window_titles() const;
 
+        [[nodiscard]] bool supports_edge_sampling() const { return m_edgeSamplingAvailable; }
+
     Q_SIGNALS:
         /**
          * @brief Emitted when a managed window is shown or hidden, for example by minimizing or a desktop switch.
@@ -137,6 +139,7 @@ namespace ShapeCorners
          * @brief Map of managed windows.
          */
         WindowList m_managed;
+        const bool m_edgeSamplingAvailable;
 
         /**
          * @brief List of managed menu bar windows.
