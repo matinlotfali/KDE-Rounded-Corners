@@ -272,7 +272,9 @@ vec4 run(vec2 texcoord0, vec4 tex)
         tex = fillOwnCorner(coord0, tex);
     }
 
-    if (tex.a == 0.0) {
+    // KWin clips a window with a border radius to its corners, leaving transparent pixels inside
+    // the frame. Those still need an outline and shadow, so only skip them on other windows.
+    if (!borderRadiusApplied && tex.a == 0.0) {
         return tex;
     }
 

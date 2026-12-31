@@ -13,6 +13,12 @@
 #include <chrono>
 #include "WindowConfig.h"
 
+#include <effect/effect.h>
+
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+#include <scene/borderradius.h>
+#endif
+
 #ifdef QT_DEBUG
 #include <QDebug>
 #endif
@@ -139,6 +145,29 @@ namespace ShapeCorners
         [[nodiscard]]
         QString captionAfterDash() const;
 
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+        /**
+         * @brief Tells KWin the rounded corner radius for this window.
+         *
+         * KWin's scene renderer clips window items to Window::borderRadius(), and its blur effect
+         * uses the same radius to round the blurred background. Wayland clients that request a
+         * blur region through ext-background-effect-v1 get a rectangular blur region, so without
+         * this the blur remains square behind the rounded corners. Only windows that currently
+         * have a client blur region are changed, and the decoration's own radius is restored when
+         * the window no longer needs it or the effect is unloaded.
+         *
+         * @param enabled Whether the effect is currently applied to the window.
+         */
+        void syncBorderRadius(bool enabled);
+
+        /**
+         * @brief Whether this effect currently overrides the window's KWin border radius.
+         * @return True if the effect has set KWin's border radius on this window.
+         */
+        [[nodiscard]]
+        bool hasBorderRadiusApplied() const { return m_borderRadiusApplied; }
+#endif
+
     public Q_SLOTS:
         /**
          * @brief Updates inclusion/exclusion state when configuration changes.
@@ -155,6 +184,17 @@ namespace ShapeCorners
          * @brief True if the window is explicitly excluded by config.
          */
         bool isExcluded = false;
+
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 7, 0)
+        /// Whether this effect has overridden KWin's window border radius.
+        bool m_borderRadiusApplied = false;
+
+        /// The window's border radius before the effect took it over, usually from the decoration.
+        KWin::BorderRadius m_savedBorderRadius;
+
+        /// The border radius last set by this effect, used to detect external changes.
+        KWin::BorderRadius m_appliedBorderRadius;
+#endif
     };
 
 #ifdef QT_DEBUG

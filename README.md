@@ -73,6 +73,7 @@ This effect is maintained on KDE Plasma 6 desktop in various Linux distros ([See
 - Linear gradient outlines with two color stops and an adjustable angle (See [#522](https://github.com/matinlotfali/KDE-Rounded-Corners/issues/522))
 - Release offscreen textures of hidden windows - by [kkkzbh](https://github.com/kkkzbh) (See [#579](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/579))
 - Fill the corners of windows that round their own corners - by [n4n0GH](https://github.com/n4n0GH) (See [#572](https://github.com/matinlotfali/KDE-Rounded-Corners/pull/572))
+- Round ext-background-effect-v1 blur regions on Wayland - by [SkyShadowHero](https://github.com/SkyShadowHero)
 
 <a href="https://github.com/matinlotfali/KDE-Rounded-Corners/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=matinlotfali/KDE-Rounded-Corners" />
