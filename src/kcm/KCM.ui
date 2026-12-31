@@ -252,6 +252,40 @@
         </widget>
        </item>
        <item>
+        <layout class="QHBoxLayout" name="expandShadowRow">
+         <item>
+          <widget class="QCheckBox" name="kcfg_ExpandShadow">
+           <property name="toolTip">
+            <string>Some apps leave too little room for shadows. This option adds space around eligible windows without resizing them. Window exclusions still apply. If the app draws its own shadow, the two shadows may overlap.</string>
+           </property>
+           <property name="text">
+            <string>Force extra drawing space for window shadows</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="expandShadowHelp">
+           <property name="autoRaise">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="expandShadowSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size><width>0</width><height>0</height></size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="customShadowsHorizontalLayout">
          <item>
           <widget class="QGroupBox" name="activeShadowGroupBox">
@@ -737,7 +771,7 @@
        <item>
         <widget class="QLabel" name="label_16">
          <property name="text">
-          <string>* Limited by the decoration expanded geometry</string>
+          <string>* Without extension, the window margins limit the shadow size.</string>
          </property>
         </widget>
        </item>

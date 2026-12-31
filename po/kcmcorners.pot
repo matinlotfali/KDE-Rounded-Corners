@@ -111,6 +111,19 @@ msgstr ""
 msgid "Use Custom Shadows"
 msgstr ""
 
+#: src/kcm/KCM.ui:259
+#, kde-format
+msgid ""
+"Some apps leave too little room for shadows. This option adds space "
+"around eligible windows without resizing them. Window exclusions still "
+"apply. If the app draws its own shadow, the two shadows may overlap."
+msgstr ""
+
+#: src/kcm/KCM.ui:262
+#, kde-format
+msgid "Force extra drawing space for window shadows"
+msgstr ""
+
 #. i18n: file: src/kcm/KCM.ui:168
 #. i18n: ectx: property (title), widget (QGroupBox, activeShadowGroupBox)
 #: rc.cpp:42
@@ -560,9 +573,9 @@ msgstr ""
 
 #. i18n: file: src/kcm/KCM.ui:646
 #. i18n: ectx: property (text), widget (QLabel, label_16)
-#: rc.cpp:204
+#: src/kcm/KCM.ui:774
 #, kde-format
-msgid "* Limited by the decoration expanded geometry"
+msgid "* Without extension, the window margins limit the shadow size."
 msgstr ""
 
 #. i18n: file: src/kcm/KCM.ui:654
