@@ -171,6 +171,7 @@ namespace ShapeCorners
          *        Whether the window has custom shadows.
          */
         int m_shader_usesNativeShadows = 0;
+        int m_shader_expandShadow = 0;
 
         /**
          * \brief Reference to `uniform vec4 shadowColor;`

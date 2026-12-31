@@ -271,7 +271,9 @@ vec4 run(vec2 texcoord0, vec4 tex)
         tex = fillOwnCorner(coord0, tex);
     }
 
-    if (tex.a == 0.0) {
+    bool inShadowMargin = expandShadow && !usesNativeShadows && shadowSize > 0.0 &&
+                          !is_within(coord0, vec2(0.0), windowSize);
+    if (tex.a == 0.0 && !inShadowMargin) {
         return tex;
     }
 

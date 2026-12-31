@@ -107,6 +107,7 @@ classDiagram
         
         class Window {
             currentConfig: WindowConfig
+            -shadowPadding: unique_ptr~Item~
             isTiled: bool
             isMaximized: bool
             -isIncluded: bool
@@ -115,6 +116,8 @@ classDiagram
             hasRoundCorners()
             hasCustomShadow()
             hasOutline()
+            shouldExpandShadow()
+            updateShadowPadding()
             hasEffect()
             toJson()
             captionAfterDash()
@@ -169,6 +172,7 @@ classDiagram
             Inclusions: StringList
             Exclusions: StringList
             IncludeNormalWindows: Bool
+            ExpandShadow: Bool
             IncludeDialogs: Bool
             DisableRoundTile: Bool
             DisableRoundMaximize: Bool

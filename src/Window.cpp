@@ -1,6 +1,10 @@
 
 #include "Window.h"
+#include <algorithm>
 #include <effect/effecthandler.h>
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+#include <scene/windowitem.h>
+#endif
 #include "Config.h"
 #include "WindowConfig.h"
 
@@ -12,6 +16,38 @@ ShapeCorners::Window::Window(KWin::EffectWindow *kwindow) :
 }
 
 bool ShapeCorners::Window::isActive() const { return KWin::effects->activeWindow() == w; }
+
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+bool ShapeCorners::Window::shouldExpandShadow() const
+{
+    return hasCustomShadow() && Config::expandShadow() && (w->isNormalWindow() || w->isDialog()) &&
+           !w->isPopupWindow() && !w->isOutline() && !w->isLockScreen();
+}
+
+void ShapeCorners::Window::updateShadowPadding(bool applyEffect)
+{
+    if (!applyEffect || !shouldExpandShadow()) {
+        shadowPadding.reset();
+        return;
+    }
+
+    constexpr unsigned maxPadding = 256;
+    const qreal pad  = std::min(maxPadding, std::max(Config::shadowSize(), Config::inactiveShadowSize()));
+    const auto frame = w->frameGeometry();
+    if (pad == 0 || frame.isEmpty()) {
+        shadowPadding.reset();
+        return;
+    }
+    if (!shadowPadding && w->expandedGeometry().contains(frame.adjusted(-pad, -pad, pad, pad))) {
+        return;
+    }
+    if (!shadowPadding) {
+        shadowPadding = std::make_unique<KWin::Item>(w->windowItem());
+    }
+    shadowPadding->setPosition(QPointF(-pad, -pad));
+    shadowPadding->setSize(frame.size() + QSizeF(2 * pad, 2 * pad));
+}
+#endif
 
 bool ShapeCorners::Window::hasEffect(const bool isPainting) const
 {
