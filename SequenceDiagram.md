@@ -82,6 +82,9 @@ sequenceDiagram
             Shader-->>-Effect:
             Effect->>+OffscreenEffect: OffscreenEffect::<br>drawWindow()
             OffscreenEffect->>+ShaderManager: render window
+            opt skipTransparentEdges && !usesNativeShadows
+                Note over ShaderManager,frag: allEdgesTransparent() → transparentEdges
+            end
             par parallel render each pixel
                 ShaderManager->>+frag: render shader
                 frag-->>-ShaderManager:

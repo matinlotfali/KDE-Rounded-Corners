@@ -1,6 +1,9 @@
 #include "KCM.h"
+#include "ShadowHelp.h"
 #include "kwineffects_interface.h"
 #include "ui_KCM.h"
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 
 ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(parent, args), ui(new Ui::Form)
 {
@@ -78,6 +81,11 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
         ui->activeShadowGroupBox->setEnabled(useCustomShadows);
         ui->inactiveShadowGroupBox->setEnabled(useCustomShadows);
     });
+
+    setupShadowHelp(ui->kcfg_SkipTransparentEdges, ui->transparentEdgesHelp);
+    connect(ui->kcfg_SkipTransparentEdges, &QCheckBox::toggled, this, &KCM::updateEdgeSamplingStatus);
+    connect(ui->UseCustomShadows, &QRadioButton::toggled, this, &KCM::updateEdgeSamplingStatus);
+    updateEdgeSamplingStatus();
 
     // Enable/disable the squircleness control based on whether squircle corners are used
     connect(ui->kcfg_UseSquircleShape, &QCheckBox::toggled, [this](bool useSquircle) {
@@ -165,6 +173,42 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
         ui->kcfg_AnimationDuration->setEnabled(checked);
         ui->kcfg_AnimationDuration->setValue(checked ? config.defaultAnimationDurationValue() : 0);
         markAsChanged();
+    });
+}
+
+void ShapeCorners::KCM::updateEdgeSamplingStatus()
+{
+    const auto request = ++samplingRequest;
+    ui->kcfg_SkipTransparentEdges->setEnabled(ui->UseCustomShadows->isChecked());
+    ui->edgeSamplingNotice->hide();
+    if (!ui->kcfg_SkipTransparentEdges->isChecked() || !ui->UseCustomShadows->isChecked()) {
+        return;
+    }
+
+    const auto unknown = i18n("Cannot verify edge sampling. This option may have no effect. Check that the updated effect is running in KWin.");
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected()) {
+        ui->edgeSamplingNotice->setText(unknown);
+        ui->edgeSamplingNotice->show();
+        return;
+    }
+    const auto message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"),
+                                                       QStringLiteral("/ShapeCornersEffect"),
+                                                       QStringLiteral("org.kde.kwin.ShapeCorners.WindowManager"),
+                                                       QStringLiteral("supports_edge_sampling"));
+    auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(message, 1500), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, request, unknown](QDBusPendingCallWatcher *done) {
+        done->deleteLater();
+        if (request != samplingRequest) {
+            return;
+        }
+        const QDBusPendingReply<bool> reply = *done;
+        if (reply.isError() || !reply.value()) {
+            ui->edgeSamplingNotice->setText(reply.isError()
+                ? unknown
+                : i18n("KWin cannot sample window edges. This option has no effect. Custom shadows remain unchanged."));
+            ui->edgeSamplingNotice->show();
+        }
     });
 }
 
@@ -337,7 +381,11 @@ void ShapeCorners::KCM::load()
     // Load settings from config and update UI
     KCModule::load();
     config.load();
+    if (!config.useNativeDecorationShadows()) {
+        ui->UseCustomShadows->setChecked(true);
+    }
     load_ui();
+    updateEdgeSamplingStatus();
 }
 
 void ShapeCorners::KCM::defaults()

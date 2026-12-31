@@ -722,6 +722,47 @@
         </layout>
        </item>
        <item>
+        <layout class="QHBoxLayout" name="skipTransparentEdgesRow">
+         <item>
+          <widget class="QCheckBox" name="kcfg_SkipTransparentEdges">
+           <property name="toolTip">
+            <string>Only the midpoint of each edge is checked. If all four alpha values are below 5 on a scale of 0 to 255, the effect skips its shadow and keeps the app's own shadow. Sampling can misclassify some windows. If sampling is unavailable, this option has no effect.</string>
+           </property>
+           <property name="text">
+            <string>Skip custom shadows on windows with transparent edges</string>
+           </property>
+           <property name="checked">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="transparentEdgesHelp">
+           <property name="autoRaise">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="skipTransparentEdgesSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size><width>0</width><height>0</height></size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="edgeSamplingNotice">
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_3">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>

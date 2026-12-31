@@ -84,6 +84,7 @@ classDiagram
             findWindow()
             addWindow()
             get_window_titles()
+            supports_edge_sampling()
             windowVisibleChanged()
         }
         
@@ -124,6 +125,7 @@ classDiagram
             m_shader: GLShader
             IsValid()
             GetShader()
+            supportsEdgeSampling()
             Bind()
             Unbind()
         }
@@ -153,6 +155,7 @@ classDiagram
             +load()
             +save()
             update_windows()
+            -updateEdgeSamplingStatus()
         }
         
         class Config {
@@ -167,6 +170,7 @@ classDiagram
             .
             Inclusions: StringList
             Exclusions: StringList
+            SkipTransparentEdges: Bool
             IncludeNormalWindows: Bool
             IncludeDialogs: Bool
             DisableRoundTile: Bool
