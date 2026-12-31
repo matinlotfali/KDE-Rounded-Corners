@@ -1,5 +1,6 @@
 
 #include "Window.h"
+#include <algorithm>
 #include <effect/effecthandler.h>
 #include "Config.h"
 #include "WindowConfig.h"
@@ -18,14 +19,7 @@ bool ShapeCorners::Window::hasEffect(const bool isPainting) const
     if (!w->expandedGeometry().isValid()) {
         return false;
     }
-    if (!(w->isNormalWindow() && Config::includeNormalWindows()) && !(w->isDialog() && Config::includeDialogs()) &&
-        !isIncluded) {
-        return false;
-    }
-    if (isExcluded) {
-        return false;
-    }
-    if (!hasRoundCorners() && !hasOutline()) {
+    if (!hasRoundCorners() && !hasOutline() && !hasCustomShadow()) {
         return false;
     }
     // Paint passes keep windows KWin still draws while they animate out, such as a window being minimized.
@@ -41,7 +35,7 @@ bool ShapeCorners::Window::hasEffect(const bool isPainting) const
 
 bool ShapeCorners::Window::hasRoundCorners() const
 {
-    if (currentConfig.cornerRadius <= 0) {
+    if (!shapeSelected || currentConfig.cornerRadius <= 0) {
         return false;
     }
     if (w->isFullScreen()) {
@@ -58,11 +52,14 @@ bool ShapeCorners::Window::hasRoundCorners() const
 
 bool ShapeCorners::Window::hasCustomShadow() const
 {
-    return !Config::useNativeDecorationShadows() && !w->isFullScreen() && !isMaximized && !isTiled;
+    return shadowSelected && !Config::useNativeDecorationShadows() && !w->isFullScreen() && !isMaximized && !isTiled;
 }
 
 bool ShapeCorners::Window::hasOutline() const
 {
+    if (!shapeSelected) {
+        return false;
+    }
     if (w->isFullScreen()) {
         return !Config::disableOutlineFullScreen();
     }
@@ -84,28 +81,23 @@ QDebug KWin::operator<<(const QDebug &debug, const EffectWindow &kwindow)
 
 void ShapeCorners::Window::configChanged()
 {
-    isExcluded = false;
-    isIncluded = false;
-    for (const auto &exclusion: Config::exclusions()) {
-        if (w->windowClass().contains(exclusion, Qt::CaseInsensitive) ||
-            captionAfterDash().contains(exclusion, Qt::CaseInsensitive)) {
-            isExcluded = true;
+    const auto matches = [cls = w->windowClass(), caption = captionAfterDash()](const QString &entry) {
+        return !entry.isEmpty() &&
+               (cls.contains(entry, Qt::CaseInsensitive) || caption.contains(entry, Qt::CaseInsensitive));
+    };
+    const auto selected = [&](bool normal, bool dialogs, const QStringList &include, const QStringList &exclude) {
+        return !std::ranges::any_of(exclude, matches) &&
+               ((normal && w->isNormalWindow()) || (dialogs && w->isDialog()) || std::ranges::any_of(include, matches));
+    };
+    shapeSelected = selected(Config::includeNormalWindows(), Config::includeDialogs(),
+                             Config::inclusions(), Config::exclusions());
+    shadowSelected = Config::shadowFollowRules()
+                         ? shapeSelected
+                         : selected(Config::shadowIncludeNormalWindows(), Config::shadowIncludeDialogs(),
+                                    Config::shadowInclusions(), Config::shadowExclusions());
 #ifdef DEBUG_INCLUSIONS
-            qDebug() << "ShapeCorners: Excluded window:" << *this;
+    qDebug() << "ShapeCorners: shape:" << shapeSelected << "shadow:" << shadowSelected << *this;
 #endif
-            return;
-        }
-    }
-    for (const auto &inclusion: Config::inclusions()) {
-        if (w->windowClass().contains(inclusion, Qt::CaseInsensitive) ||
-            captionAfterDash().contains(inclusion, Qt::CaseInsensitive)) {
-            isIncluded = true;
-#ifdef DEBUG_INCLUSIONS
-            qDebug() << "ShapeCorners: Included window:" << *this;
-#endif
-            return;
-        }
-    }
 }
 
 QJsonObject ShapeCorners::Window::toJson() const

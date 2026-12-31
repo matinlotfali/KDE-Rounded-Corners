@@ -109,8 +109,8 @@ classDiagram
             currentConfig: WindowConfig
             isTiled: bool
             isMaximized: bool
-            -isIncluded: bool
-            -isExcluded: bool
+            -shapeSelected: bool
+            -shadowSelected: bool
             isActive()
             hasRoundCorners()
             hasCustomShadow()
@@ -170,6 +170,11 @@ classDiagram
             Exclusions: StringList
             IncludeNormalWindows: Bool
             IncludeDialogs: Bool
+            ShadowFollowRules: Bool
+            ShadowIncludeNormalWindows: Bool
+            ShadowIncludeDialogs: Bool
+            ShadowInclusions: StringList
+            ShadowExclusions: StringList
             DisableRoundTile: Bool
             DisableRoundMaximize: Bool
         }

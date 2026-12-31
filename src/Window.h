@@ -149,15 +149,8 @@ namespace ShapeCorners
         void configChanged();
 
     private:
-        /**
-         * @brief True if the window is explicitly included by config.
-         */
-        bool isIncluded = false;
-
-        /**
-         * @brief True if the window is explicitly excluded by config.
-         */
-        bool isExcluded = false;
+        bool shapeSelected = false;
+        bool shadowSelected = false;
     };
 
 #ifdef QT_DEBUG
