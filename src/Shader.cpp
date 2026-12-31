@@ -1,6 +1,7 @@
 
 #include "Shader.h"
 #include <QFile>
+#include <QFileInfo>
 #include <QStandardPaths>
 #include <core/pixelgrid.h>
 #include <effect/effect.h>
@@ -64,8 +65,34 @@ ShapeCorners::Shader::Shader()
         m_shader->m_traits = kShaderTraits;
     }
 #else
-    // Generate the shader from file using the ShaderManager
-    m_shader = KWin::ShaderManager::instance()->generateShaderFromFile(kShaderTraits, QString(), shaderFilePath);
+    auto *manager = KWin::ShaderManager::instance();
+    // 只有 KWin 自己的 GL 上下文能确认顶点采样可用。编译或链接失败时保留原渲染路径。
+    GLint vertexUnits = 0;
+    glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &vertexUnits);
+    if (vertexUnits > 0 && !shaderFilePath.isEmpty()) {
+        const auto dir = QFileInfo(shaderFilePath).absolutePath();
+        QFile vertex(dir + QStringLiteral("/shapecorners_edges.vert"));
+        QFile fragment(dir + QStringLiteral("/shapecorners_core.frag"));
+        if (vertex.open(QIODevice::ReadOnly) && fragment.open(QIODevice::ReadOnly)) {
+            auto source = fragment.readAll();
+            source.replace("#version 140", "#version 140\n#define SAMPLE_WINDOW_EDGES 1");
+            auto candidate = manager->generateCustomShader(kShaderTraits, vertex.readAll(), source);
+#if KWIN_EFFECT_API_VERSION >= 237 && KWIN_PLUGIN_VERSION_NUM >= QT_VERSION_CHECK(6, 6, 80)
+            if (candidate) {
+#else
+            if (candidate && candidate->isValid()) {
+#endif
+                m_shader_skipTransparentEdges = candidate->uniformLocation("skipTransparentEdges");
+                if (supportsEdgeSampling()) {
+                    m_shader = std::move(candidate);
+                }
+            }
+        }
+    }
+    if (!m_shader) {
+        qWarning() << "ShapeCorners: Window edge sampling unavailable, using the standard shader.";
+        m_shader = manager->generateShaderFromFile(kShaderTraits, QString(), shaderFilePath);
+    }
 #endif
     if (!IsValid()) {
         qCritical() << "ShapeCorners: no valid shaders found! effect will not work.";
@@ -149,6 +176,10 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
                          static_cast<float>(window.currentConfig.outerOutline.size * scale));
     m_shader->setUniform(m_shader_shadowSize, static_cast<float>(shadowSize));
     m_shader->setUniform(m_shader_shadowColor, window.currentConfig.shadowColor.toQColor());
+
+    if (supportsEdgeSampling()) {
+        m_shader->setUniform(m_shader_skipTransparentEdges, static_cast<int>(Config::skipTransparentEdges()));
+    }
 
     // Set shader uniforms based on disabled states
     if (window.hasRoundCorners()) {

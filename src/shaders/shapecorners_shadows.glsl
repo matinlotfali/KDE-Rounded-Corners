@@ -1,6 +1,10 @@
 #include "squircles.glsl"
 #include "variables.glsl"
 
+#ifdef SAMPLE_WINDOW_EDGES
+flat in int transparentEdges;
+#endif
+
 uniform bool  usesNativeShadows;
 uniform vec4  shadowColor; // The RGBA of the shadow color specified in settings.
 uniform float shadowSize;  // The shadow size specified in settings.
@@ -132,6 +136,12 @@ vec4 getNativeShadow(vec2 coord0, float r, vec4 default_tex)
  */
 vec4 getShadow(vec2 coord0, float r, vec4 default_tex)
 {
+#ifdef SAMPLE_WINDOW_EDGES
+    if (transparentEdges != 0) {
+        bool outside = any(lessThan(coord0, vec2(0.0))) || any(greaterThanEqual(coord0, windowSize));
+        return outside ? default_tex : vec4(0.0);
+    }
+#endif
     if (!isDrawingShadows()) {
         if (hasExpandedSize()) {
             // Preserve RGB so anti-aliasing only fades alpha (fix for #430)

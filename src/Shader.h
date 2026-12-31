@@ -84,6 +84,9 @@ namespace ShapeCorners
         [[nodiscard]]
         bool IsValid() const;
 
+        [[nodiscard]]
+        bool supportsEdgeSampling() const { return m_shader_skipTransparentEdges >= 0; }
+
         /**
          * \brief This function assigns the required variables to the shader.
          *        Before KWin 6.8.80, it then pushes the shader to the stack of rendering.
@@ -250,5 +253,6 @@ namespace ShapeCorners
          * window.
          */
         int m_shader_front = 0;
+        int m_shader_skipTransparentEdges = -1;
     };
 } // namespace ShapeCorners
