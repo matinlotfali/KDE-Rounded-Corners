@@ -1,5 +1,4 @@
 #include "KCM.h"
-#include "ShadowHelp.h"
 #include "kwineffects_interface.h"
 #include "ui_KCM.h"
 
@@ -82,9 +81,7 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
     };
     connect(ui->kcfg_UseNativeDecorationShadows, &QRadioButton::toggled, this, updateShadowControls);
     updateShadowControls(ui->kcfg_UseNativeDecorationShadows->isChecked());
-#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
-    setupShadowHelp(ui->kcfg_ExpandShadow, ui->expandShadowHelp);
-#else
+#ifndef SHAPECORNERS_CAN_EXPAND_SHADOW
     ui->kcfg_ExpandShadow->hide();
     ui->expandShadowHelp->hide();
 #endif

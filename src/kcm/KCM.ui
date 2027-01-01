@@ -255,9 +255,6 @@
         <layout class="QHBoxLayout" name="expandShadowRow">
          <item>
           <widget class="QCheckBox" name="kcfg_ExpandShadow">
-           <property name="toolTip">
-            <string>Some apps leave too little room for shadows. This option adds space around eligible windows without resizing them. Window exclusions still apply. If the app draws its own shadow, the two shadows may overlap.</string>
-           </property>
            <property name="text">
             <string>Force extra drawing space for window shadows</string>
            </property>
@@ -267,9 +264,9 @@
           </widget>
          </item>
          <item>
-          <widget class="QToolButton" name="expandShadowHelp">
-           <property name="autoRaise">
-            <bool>true</bool>
+          <widget class="KContextualHelpButton" name="expandShadowHelp">
+           <property name="contextualHelpText">
+            <string>Some apps leave too little room for shadows. This option adds space around eligible windows without resizing them. Window exclusions still apply. If the app draws its own shadow, the two shadows may overlap.</string>
            </property>
           </widget>
          </item>
@@ -2845,6 +2842,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>KContextualHelpButton</class>
+   <extends>QToolButton</extends>
+   <header>kcontextualhelpbutton.h</header>
+  </customwidget>
   <customwidget>
    <class>KColorButton</class>
    <extends>QPushButton</extends>

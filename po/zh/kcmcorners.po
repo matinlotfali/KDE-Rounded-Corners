@@ -123,7 +123,7 @@ msgstr "使用原生装饰阴影"
 msgid "Use Custom Shadows"
 msgstr "使用自定义阴影"
 
-#: src/kcm/KCM.ui:259
+#: src/kcm/KCM.ui:269
 #, kde-format
 msgid ""
 "Some apps leave too little room for shadows. This option adds space "
@@ -131,7 +131,7 @@ msgid ""
 "apply. If the app draws its own shadow, the two shadows may overlap."
 msgstr "部分应用为阴影预留的空间不足，阴影可能缺失或过浅。开启后会为符合规则的窗口补足绘制空间，不改变窗口尺寸。排除规则仍然生效。如果应用自带阴影，两层阴影可能重叠。"
 
-#: src/kcm/KCM.ui:262
+#: src/kcm/KCM.ui:259
 #, kde-format
 msgid "Force extra drawing space for window shadows"
 msgstr "为窗口强制扩展阴影绘制区域"
@@ -700,7 +700,7 @@ msgstr "使用自定义颜色"
 
 #. i18n: file: src/kcm/KCM.ui:687
 #. i18n: ectx: property (text), widget (QLabel, label_16)
-#: src/kcm/KCM.ui:774
+#: src/kcm/KCM.ui:771
 #, kde-format
 msgid "* Without extension, the window margins limit the shadow size."
 msgstr "* 关闭扩展后，阴影尺寸受窗口原有边距限制。"
