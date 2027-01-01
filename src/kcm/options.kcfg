@@ -48,6 +48,9 @@
         <entry name="InactiveShadowColor" type="Color">
             <default>black</default>
         </entry>
+        <entry name="SkipTransparentEdges" type="Bool">
+            <default>false</default>
+        </entry>
         <entry name="ActiveShadowAlpha" type="Int">
             <default>128</default>
             <min>0</min>

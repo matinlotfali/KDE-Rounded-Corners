@@ -21,7 +21,8 @@
  */
 const ShapeCorners::WindowManager *ShapeCorners::WindowManager::self = nullptr;
 
-ShapeCorners::WindowManager::WindowManager()
+ShapeCorners::WindowManager::WindowManager(bool edgeSamplingAvailable) :
+    m_edgeSamplingAvailable(edgeSamplingAvailable)
 {
     // Assign singleton instance
     self = this;

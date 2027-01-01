@@ -536,6 +536,35 @@ msgstr ""
 msgid "Inactive Shadow"
 msgstr ""
 
+#: src/kcm/KCM.ui:729
+#, kde-format
+msgid ""
+"Only the midpoint of each edge is checked. If all four alpha values are "
+"below 5 on a scale of 0 to 255, the effect skips its shadow and keeps the"
+" app's own shadow. Sampling can misclassify some windows. If sampling is "
+"unavailable, this option has no effect."
+msgstr ""
+
+#. i18n: file: src/kcm/KCM.ui:732
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_SkipTransparentEdges)
+#, kde-format
+msgid "Skip custom shadows on windows with transparent edges"
+msgstr ""
+
+#: src/kcm/KCM.cpp:188
+#, kde-format
+msgid ""
+"Cannot verify edge sampling. This option may have no effect. Check that the "
+"updated effect is running in KWin."
+msgstr ""
+
+#: src/kcm/KCM.cpp:209
+#, kde-format
+msgid ""
+"KWin cannot sample window edges. This option has no effect. Custom shadows "
+"remain unchanged."
+msgstr ""
+
 #. i18n: file: src/kcm/KCM.ui:481
 #. i18n: ectx: property (text), widget (QRadioButton, kcfg_InactiveShadowUsePalette)
 #. i18n: file: src/kcm/KCM.ui:972

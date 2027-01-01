@@ -41,6 +41,7 @@ add_custom_target(
 
 install(
     FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/shapecorners_edges.vert"
         "${CMAKE_CURRENT_BINARY_DIR}/shapecorners.frag"
         "${CMAKE_CURRENT_BINARY_DIR}/shapecorners_core.frag"
     DESTINATION "${KDE_INSTALL_DATADIR}/kwin/shaders"

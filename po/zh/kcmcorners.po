@@ -659,6 +659,35 @@ msgstr "使用自定义颜色"
 msgid "Inactive Shadow"
 msgstr "非活动窗口阴影"
 
+#: src/kcm/KCM.ui:729
+#, kde-format
+msgid ""
+"Only the midpoint of each edge is checked. If all four alpha values are "
+"below 5 on a scale of 0 to 255, the effect skips its shadow and keeps the"
+" app's own shadow. Sampling can misclassify some windows. If sampling is "
+"unavailable, this option has no effect."
+msgstr "仅检查窗口四边的中点。四个中点的 Alpha 值（0 至 255）都小于 5 时，跳过插件阴影，保留应用自带的阴影。四点采样可能误判，不能保证对所有窗口生效。无法采样时，此开关无效。"
+
+#. i18n: file: src/kcm/KCM.ui:732
+#. i18n: ectx: property (text), widget (QCheckBox, kcfg_SkipTransparentEdges)
+#, kde-format
+msgid "Skip custom shadows on windows with transparent edges"
+msgstr "透明边缘窗口不绘制阴影"
+
+#: src/kcm/KCM.cpp:188
+#, kde-format
+msgid ""
+"Cannot verify edge sampling. This option may have no effect. Check that the "
+"updated effect is running in KWin."
+msgstr "无法确认窗口边缘采样是否可用，此开关可能无效。请检查 KWin 是否已加载新版特效。"
+
+#: src/kcm/KCM.cpp:209
+#, kde-format
+msgid ""
+"KWin cannot sample window edges. This option has no effect. Custom shadows "
+"remain unchanged."
+msgstr "当前 KWin 无法采样窗口边缘，此开关无效。自定义阴影保持原样。"
+
 #. i18n: file: src/kcm/KCM.ui:528
 #. i18n: ectx: property (text), widget (QRadioButton, kcfg_InactiveShadowUsePalette)
 #. i18n: file: src/kcm/KCM.ui:1013

@@ -102,7 +102,7 @@ ShapeCorners::Effect::Effect()
         // Disable Breeze window outline when this effect loads:
         WriteBreezeConfig(true);
         // Create the window manager with the inactive configuration.
-        m_windowManager = std::make_unique<WindowManager>();
+        m_windowManager = std::make_unique<WindowManager>(m_shaderManager.supportsEdgeSampling());
         // Connect the windowAdded signal to handle new windows.
         connect(KWin::effects, &KWin::EffectsHandler::windowAdded, this, &Effect::windowAdded);
         // Connect the windowVisibleChanged signal to release the offscreen textures of hidden windows.
