@@ -99,6 +99,12 @@ namespace ShapeCorners
         bool isActive() const;
 
         /**
+         * @brief Whether the shadow rules and the current window state allow a custom shadow.
+         */
+        [[nodiscard]]
+        bool hasCustomShadow() const;
+
+        /**
          * @brief Checks if the window should have rounded corners.
          * @return True if the window has rounded corners.
          */
@@ -146,15 +152,11 @@ namespace ShapeCorners
         void configChanged();
 
     private:
-        /**
-         * @brief True if the window is explicitly included by config.
-         */
-        bool isIncluded = false;
+        /// Whether the window matches the rules for rounded corners and outlines.
+        bool shapeSelected = false;
 
-        /**
-         * @brief True if the window is explicitly excluded by config.
-         */
-        bool isExcluded = false;
+        /// Whether the window matches the shadow rules, or the shape rules when linked.
+        bool shadowSelected = false;
     };
 
 #ifdef QT_DEBUG

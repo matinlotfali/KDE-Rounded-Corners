@@ -306,6 +306,18 @@
             <default>true</default>
         </entry>
         
+        <entry name="ShadowFollowRules" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="ShadowInclusions" type="StringList"/>
+        <entry name="ShadowExclusions" type="StringList"/>
+        <entry name="ShadowIncludeNormalWindows" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="ShadowIncludeDialogs" type="Bool">
+            <default>true</default>
+        </entry>
+
         <entry name="DisableRoundTile" type="Bool">
             <default>true</default>
         </entry>

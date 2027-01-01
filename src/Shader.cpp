@@ -138,15 +138,10 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     m_shader->setUniform(m_shader_windowExpandedSize, toVector2D(expandedGeometry.size()));
     m_shader->setUniform(m_shader_windowTopLeft, frameOffset);
     m_shader->setUniform(m_shader_displayScale, static_cast<float>(scale));
-    m_shader->setUniform(m_shader_usesNativeShadows, static_cast<int>(Config::useNativeDecorationShadows()));
+    m_shader->setUniform(m_shader_usesNativeShadows, static_cast<int>(!window.hasCustomShadow()));
     m_shader->setUniform(m_shader_useSquircleShape, static_cast<int>(Config::useSquircleShape()));
     m_shader->setUniform(m_shader_squircleBlend, static_cast<float>(Config::squircleness()));
     m_shader->setUniform(m_shader_front, 0);
-    m_shader->setUniform(m_shader_outlineThickness, static_cast<float>(window.currentConfig.outline.size * scale));
-    m_shader->setUniform(m_shader_secondOutlineThickness,
-                         static_cast<float>(window.currentConfig.secondOutline.size * scale));
-    m_shader->setUniform(m_shader_outerOutlineThickness,
-                         static_cast<float>(window.currentConfig.outerOutline.size * scale));
     m_shader->setUniform(m_shader_shadowSize, static_cast<float>(shadowSize));
     m_shader->setUniform(m_shader_shadowColor, window.currentConfig.shadowColor.toQColor());
 
@@ -160,6 +155,9 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
         const auto &outline       = window.currentConfig.outline;
         const auto &secondOutline = window.currentConfig.secondOutline;
         const auto &outerOutline  = window.currentConfig.outerOutline;
+        m_shader->setUniform(m_shader_outlineThickness, static_cast<float>(outline.size * scale));
+        m_shader->setUniform(m_shader_secondOutlineThickness, static_cast<float>(secondOutline.size * scale));
+        m_shader->setUniform(m_shader_outerOutlineThickness, static_cast<float>(outerOutline.size * scale));
         // color1 == color2 gives a solid outline; they differ only when a gradient is configured.
         m_shader->setUniform(m_shader_outlineColor1, outline.color1.toQColor());
         m_shader->setUniform(m_shader_outlineColor2, outline.color2.toQColor());
@@ -172,6 +170,9 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
         m_shader->setUniform(m_shader_outerOutlineAngle, outerOutline.angle);
     } else {
         const QColor transparent(0, 0, 0, 0);
+        m_shader->setUniform(m_shader_outlineThickness, 0.0F);
+        m_shader->setUniform(m_shader_secondOutlineThickness, 0.0F);
+        m_shader->setUniform(m_shader_outerOutlineThickness, 0.0F);
         m_shader->setUniform(m_shader_outlineColor1, transparent);
         m_shader->setUniform(m_shader_outlineColor2, transparent);
         m_shader->setUniform(m_shader_outlineAngle, 0.0F);

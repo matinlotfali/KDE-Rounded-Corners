@@ -39,6 +39,9 @@ vec4 getShadowByDistance(vec2 coord0, vec2 center)
 
 vec4 getCustomShadow(vec2 coord0, float r)
 {
+    if (shadowSize == 0.0) {
+        return vec4(0.0);
+    }
     float shadowShiftX   = sqrt(shadowSize);
     float shadowShiftTop = sqrt(shadowSize);
 

@@ -789,6 +789,15 @@ msgstr "* 仅在窗口装饰支持扩展尺寸时适用"
 msgid "Inclusions && Exclusions"
 msgstr "包含和排除"
 
+msgid "Use the same rules for custom shadows"
+msgstr "自定义阴影沿用圆角和轮廓的规则"
+
+msgid "Rounded corners and outlines"
+msgstr "圆角和轮廓"
+
+msgid "Custom shadows"
+msgstr "自定义阴影"
+
 #. i18n: file: src/kcm/KCM.ui:2144
 #. i18n: ectx: property (text), widget (QPushButton, includeButton)
 #: rc.cpp:723

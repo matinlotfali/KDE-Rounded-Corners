@@ -180,6 +180,10 @@ vec4 fillOwnCorner(vec2 coord0, vec4 tex)
         // the shadow
         return tex;
     }
+    if (radius <= 0.0 && !hasPrimaryOutline() && !hasSecondOutline() && !hasOuterOutline()) {
+        // Keep the client's own corners when only the shadow is selected.
+        return tex;
+    }
     if (windowSize.x < 2.0 * radius || windowSize.y < 2.0 * radius) {
         // too small for this effect's corners, and the `clamp()` below would be undefined
         return tex;
