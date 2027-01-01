@@ -1,3 +1,5 @@
+find_package(KF6WidgetsAddons 6.2 REQUIRED)
+
 set(kcm_SRCS
         KCM.h
         KCM.cpp
@@ -18,6 +20,7 @@ target_link_libraries(kwin_shapecorners_config
     KF${QT_MAJOR_VERSION}::KCMUtils
     Qt${QT_MAJOR_VERSION}::DBus
     KF${QT_MAJOR_VERSION}::ConfigWidgets
+    KF${QT_MAJOR_VERSION}::WidgetsAddons
     KF${QT_MAJOR_VERSION}::I18n
     KF${QT_MAJOR_VERSION}::I18nLocaleData
 )

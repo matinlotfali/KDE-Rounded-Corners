@@ -34,6 +34,9 @@
         <entry name="UseNativeDecorationShadows" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="ExpandShadow" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="ShadowSize" type="UInt">
             <default>60</default>
             <min>0</min>

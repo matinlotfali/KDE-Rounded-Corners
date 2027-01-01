@@ -26,6 +26,7 @@ sequenceDiagram
     loop approximately 60 frames per second
         KWin->>+Effect: prePaintWindow()
         Effect->>WindowManager: findWindow()
+        Effect->>Window: updateShadowPadding(applyEffect)
         Effect->>+Animation: update()
         Animation->>+WindowConfig: activeWindowConfig()<br>inactiveWindowConfig()
         WindowConfig-->>-Animation: configs

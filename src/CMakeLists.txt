@@ -1,3 +1,7 @@
+if(NOT KWIN_X11 AND KWIN_VERSION VERSION_GREATER_EQUAL 6.6)
+    add_compile_definitions(SHAPECORNERS_CAN_EXPAND_SHADOW)
+endif()
+
 set(effect_SRCS
     Effect.h
     Effect.cpp

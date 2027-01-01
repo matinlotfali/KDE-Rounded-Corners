@@ -272,7 +272,7 @@ vec4 run(vec2 texcoord0, vec4 tex)
         tex = fillOwnCorner(coord0, tex);
     }
 
-    if (tex.a == 0.0) {
+    if (tex.a == 0.0 && (usesNativeShadows || is_within(coord0, vec2(0.0), windowSize))) {
         return tex;
     }
 

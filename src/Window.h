@@ -11,6 +11,10 @@
 #include <QObject>
 #include <QString>
 #include <chrono>
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+#include <memory>
+#include <scene/item.h>
+#endif
 #include "WindowConfig.h"
 
 #ifdef QT_DEBUG
@@ -45,6 +49,10 @@ namespace ShapeCorners
     class Window final : public QObject
     {
         Q_OBJECT
+
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+        std::unique_ptr<KWin::Item> shadowPadding;
+#endif
 
     public:
         /**
@@ -98,6 +106,9 @@ namespace ShapeCorners
         [[nodiscard]]
         bool isActive() const;
 
+        [[nodiscard]]
+        bool hasCustomShadow() const;
+
         /**
          * @brief Checks if the window should have rounded corners.
          * @return True if the window has rounded corners.
@@ -111,6 +122,13 @@ namespace ShapeCorners
          */
         [[nodiscard]]
         bool hasOutline() const;
+
+#ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
+        [[nodiscard]]
+        bool shouldExpandShadow() const;
+
+        void updateShadowPadding(bool applyEffect);
+#endif
 
         /**
          * @brief Checks if the window should have any ShapeCorners effect.
