@@ -95,6 +95,15 @@ namespace ShapeCorners
         [[nodiscard]]
         QString get_window_titles() const;
 
+    Q_SIGNALS:
+        /**
+         * @brief Emitted when a managed window is shown or hidden, for example by minimizing or a desktop switch.
+         *        It is never emitted before KWin 6.6 and on KWin X11.
+         * @param kwindow The EffectWindow that was shown or hidden.
+         * @param visible True if the window is shown now, false if it is hidden.
+         */
+        void windowVisibleChanged(KWin::EffectWindow *kwindow, bool visible);
+
     private Q_SLOTS:
         /**
          * @brief Handles removal of a window or menu bar.

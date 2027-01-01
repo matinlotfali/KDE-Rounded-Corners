@@ -61,6 +61,7 @@ classDiagram
             +prePaintWindow()
             +drawWindow()
             windowAdded()
+            windowVisibleChanged()
         }
         
         class Animation {
@@ -83,6 +84,7 @@ classDiagram
             findWindow()
             addWindow()
             get_window_titles()
+            windowVisibleChanged()
         }
         
         class WindowConfig {

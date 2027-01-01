@@ -53,11 +53,7 @@ ShapeCorners::Shader::Shader()
     const auto shaderFileName = QStringLiteral("shapecorners.frag");
 #endif
 
-#ifdef KWIN_X11
-    const QString shaderFileRelativePath = QStringLiteral("kwin-x11/shaders/") + shaderFileName;
-#else
     const QString shaderFileRelativePath = QStringLiteral("kwin/shaders/") + shaderFileName;
-#endif
 
     // Locate the shader file in the standard data locations
     const QString shaderFilePath = QStandardPaths::locate(QStandardPaths::GenericDataLocation, shaderFileRelativePath);
@@ -81,6 +77,7 @@ ShapeCorners::Shader::Shader()
     m_shader_windowSize             = m_shader->uniformLocation("windowSize");
     m_shader_windowExpandedSize     = m_shader->uniformLocation("windowExpandedSize");
     m_shader_windowTopLeft          = m_shader->uniformLocation("windowTopLeft");
+    m_shader_displayScale           = m_shader->uniformLocation("displayScale");
     m_shader_usesNativeShadows      = m_shader->uniformLocation("usesNativeShadows");
     m_shader_shadowColor            = m_shader->uniformLocation("shadowColor");
     m_shader_shadowSize             = m_shader->uniformLocation("shadowSize");
@@ -142,6 +139,7 @@ void ShapeCorners::Shader::Bind(const Window &window, const double scale) const
     m_shader->setUniform(m_shader_windowSize, toVector2D(frameGeometry.size()));
     m_shader->setUniform(m_shader_windowExpandedSize, toVector2D(expandedGeometry.size()));
     m_shader->setUniform(m_shader_windowTopLeft, frameOffset);
+    m_shader->setUniform(m_shader_displayScale, static_cast<float>(scale));
     m_shader->setUniform(m_shader_usesNativeShadows, static_cast<int>(Config::useNativeDecorationShadows()));
     m_shader->setUniform(m_shader_useSquircleShape, static_cast<int>(Config::useSquircleShape()));
     m_shader->setUniform(m_shader_squircleBlend, static_cast<float>(Config::squircleness()));
