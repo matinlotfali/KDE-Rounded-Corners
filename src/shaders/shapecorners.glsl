@@ -44,6 +44,69 @@ vec4 gradientColor(vec4 c1, vec4 c2, float angleDeg, vec2 coord0)
     return mix(c1, c2, clamp(t, 0.0, 1.0));
 }
 
+const int edgeSamples = 8; // Samples along each edge of the window for `windowEdgeLuminance()`.
+
+/*
+ *  \brief Adds the luminance of the window contents at a point to a running sum, unless nothing is drawn there.
+ *  \param point: The XY point inside the window, in window-frame pixels.
+ *  \param sum: The sum of the luminances so far.
+ *  \param count: The number of points that went into `sum`.
+ */
+void addContentsLuminance(vec2 point, inout float sum, inout float count)
+{
+    vec4 contents = texture2D(sampler, pixel_to_tex(point));
+    if (contents.a > 0.0) {
+        sum += clamp(dot(contents.rgb / contents.a, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+        count += 1.0;
+    }
+}
+
+/*
+ *  \brief The average luminance of the window contents along its edges, 1.5px inside them, leaving out
+ *         the corners. The same for every pixel of a window, so its outline does not change along an edge
+ *         where light and dark contents meet, and a few dark pixels (text, say) hardly move it.
+ *  \return The average luminance in [0, 1], or 1 (bright) when nothing is drawn along the edges.
+ */
+float windowEdgeLuminance()
+{
+    const float inset = 1.5;
+    vec2  from  = min(vec2(radius), windowSize * 0.5);
+    vec2  to    = windowSize - from;
+    float sum   = 0.0;
+    float count = 0.0;
+    for (int i = 0; i < edgeSamples; ++i) {
+        float t = (float(i) + 0.5) / float(edgeSamples);
+        float x = mix(from.x, to.x, t);
+        float y = mix(from.y, to.y, t);
+        addContentsLuminance(vec2(x, inset), sum, count);
+        addContentsLuminance(vec2(x, windowSize.y - inset), sum, count);
+        addContentsLuminance(vec2(inset, y), sum, count);
+        addContentsLuminance(vec2(windowSize.x - inset, y), sum, count);
+    }
+    return count > 0.0 ? sum / count : 1.0;
+}
+
+/*
+ *  \brief Alpha of the outer outline: the configured alpha around bright windows, `outerOutlineDarkAlpha`
+ *         around dark ones, in between for everything else, after the window's edges (see
+ *         `windowEdgeLuminance()`). A dark outline that is clearly visible around a light window is
+ *         lighter than a dark window and turns its edge into a soft ramp; a dark window needs a denser
+ *         outline to keep a crisp edge.
+ *  \param lightAlpha: The configured alpha of the outer outline at this point.
+ *  \return The alpha to use.
+ */
+float adaptiveOuterOutlineAlpha(float lightAlpha)
+{
+    if (abs(outerOutlineDarkAlpha - outerOutlineColor1.a) < 0.002) {
+        return lightAlpha; // not adapting (both alphas are the same): skip the texture lookups
+    }
+
+    // keep the configured alpha's relation to its gradient: scale the dark alpha the same way
+    float darkAlpha = outerOutlineColor1.a > 0.0 ? outerOutlineDarkAlpha * lightAlpha / outerOutlineColor1.a
+                                                 : outerOutlineDarkAlpha;
+    return mix(clamp(darkAlpha, 0.0, 1.0), lightAlpha, windowEdgeLuminance());
+}
+
 /*
  *  \brief This function is used to choose the pixel color based on its distance to the center input.
  *  \param coord0: The XY point
@@ -69,6 +132,11 @@ vec4 shapeCorner(vec2 coord0, vec4 tex, vec2 start, float angle, vec4 coord_shad
     vec2  secondOutlineStart   = start + (outlineThickness + secondOutlineThickness) * angle_vector * corner_length;
     vec2  outerOutlineEnd      = start - outerOutlineThickness * angle_vector * corner_length;
     float distance_from_center = shape_distance(coord0, roundness_center, radius);
+    float outerOutlineEdge     = radius + outerOutlineThickness + 0.5;
+    bool  inOuterOutlineBand   = distance_from_center > radius - 0.5 && distance_from_center < outerOutlineEdge;
+    if (hasOuterOutline() && inOuterOutlineBand) {
+        outerOutlineColor.a = adaptiveOuterOutlineAlpha(outerOutlineColor.a);
+    }
     bool  inOutlineZone =
             (hasPrimaryOutline() && outlineThickness >= radius && is_within(coord0, outlineStart, start)) ||
             (hasSecondOutline() && outlineThickness + secondOutlineThickness >= radius &&
