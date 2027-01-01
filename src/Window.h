@@ -98,6 +98,9 @@ namespace ShapeCorners
         [[nodiscard]]
         bool isActive() const;
 
+        /**
+         * @brief Whether the shadow rules and the current window state allow a custom shadow.
+         */
         [[nodiscard]]
         bool hasCustomShadow() const;
 
@@ -149,7 +152,10 @@ namespace ShapeCorners
         void configChanged();
 
     private:
+        /// Whether the window matches the rules for rounded corners and outlines.
         bool shapeSelected = false;
+
+        /// Whether the window matches the shadow rules, or the shape rules when linked.
         bool shadowSelected = false;
     };
 

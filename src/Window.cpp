@@ -52,7 +52,19 @@ bool ShapeCorners::Window::hasRoundCorners() const
 
 bool ShapeCorners::Window::hasCustomShadow() const
 {
-    return shadowSelected && !Config::useNativeDecorationShadows() && !w->isFullScreen() && !isMaximized && !isTiled;
+    if (!shadowSelected || Config::useNativeDecorationShadows()) {
+        return false;
+    }
+    if (w->isFullScreen()) {
+        return !Config::disableRoundFullScreen() || !Config::disableOutlineFullScreen();
+    }
+    if (isMaximized) {
+        return !Config::disableRoundMaximize() || !Config::disableOutlineMaximize();
+    }
+    if (isTiled) {
+        return !Config::disableRoundTile() || !Config::disableOutlineTile();
+    }
+    return true;
 }
 
 bool ShapeCorners::Window::hasOutline() const
@@ -82,8 +94,7 @@ QDebug KWin::operator<<(const QDebug &debug, const EffectWindow &kwindow)
 void ShapeCorners::Window::configChanged()
 {
     const auto matches = [cls = w->windowClass(), caption = captionAfterDash()](const QString &entry) {
-        return !entry.isEmpty() &&
-               (cls.contains(entry, Qt::CaseInsensitive) || caption.contains(entry, Qt::CaseInsensitive));
+        return cls.contains(entry, Qt::CaseInsensitive) || caption.contains(entry, Qt::CaseInsensitive);
     };
     const auto selected = [&](bool normal, bool dialogs, const QStringList &include, const QStringList &exclude) {
         return !std::ranges::any_of(exclude, matches) &&

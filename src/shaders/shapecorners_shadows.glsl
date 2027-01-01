@@ -5,7 +5,7 @@ uniform bool  usesNativeShadows;
 uniform vec4  shadowColor; // The RGBA of the shadow color specified in settings.
 uniform float shadowSize;  // The shadow size specified in settings.
 
-bool isDrawingShadows() { return hasExpandedSize() && (usesNativeShadows || (shadowColor.a > 0.0 && shadowSize > 0.0)); }
+bool isDrawingShadows() { return hasExpandedSize() && (usesNativeShadows || shadowColor.a > 0.0); }
 
 float parametricBlend(float t)
 {
@@ -39,6 +39,9 @@ vec4 getShadowByDistance(vec2 coord0, vec2 center)
 
 vec4 getCustomShadow(vec2 coord0, float r)
 {
+    if (shadowSize == 0.0) {
+        return vec4(0.0);
+    }
     float shadowShiftX   = sqrt(shadowSize);
     float shadowShiftTop = sqrt(shadowSize);
 
