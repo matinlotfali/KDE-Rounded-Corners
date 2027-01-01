@@ -2,11 +2,10 @@
 #include "variables.glsl"
 
 uniform bool  usesNativeShadows;
-uniform bool  expandShadow;
 uniform vec4  shadowColor; // The RGBA of the shadow color specified in settings.
 uniform float shadowSize;  // The shadow size specified in settings.
 
-bool isDrawingShadows() { return hasExpandedSize() && (usesNativeShadows || (shadowColor.a > 0.0 && shadowSize > 0.0)); }
+bool isDrawingShadows() { return hasExpandedSize() && (usesNativeShadows || shadowColor.a > 0.0); }
 
 float parametricBlend(float t)
 {
@@ -134,13 +133,8 @@ vec4 getNativeShadow(vec2 coord0, float r, vec4 default_tex)
 vec4 getShadow(vec2 coord0, float r, vec4 default_tex)
 {
     if (!isDrawingShadows()) {
-        if (hasExpandedSize()) {
-            // Preserve RGB so anti-aliasing only fades alpha (fix for #430)
-            return vec4(default_tex.rgb, 0.0);
-        }
-        // Windows without a shadow buffer (e.g. CSD XWayland apps like Steam)
-        // need premultiplied-valid output or the compositor brightens edge pixels (#491)
-        return vec4(0.0, 0.0, 0.0, 0.0);
+        // Fully transparent pixels need zero RGB as well, or antialiasing can brighten the corners.
+        return vec4(0.0);
     } else if (usesNativeShadows) {
         return getNativeShadow(coord0, r, default_tex);
     } else {

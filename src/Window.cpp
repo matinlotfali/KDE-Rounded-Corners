@@ -20,8 +20,7 @@ bool ShapeCorners::Window::isActive() const { return KWin::effects->activeWindow
 #ifdef SHAPECORNERS_CAN_EXPAND_SHADOW
 bool ShapeCorners::Window::shouldExpandShadow() const
 {
-    return hasCustomShadow() && Config::expandShadow() && (w->isNormalWindow() || w->isDialog()) &&
-           !w->isPopupWindow() && !w->isOutline() && !w->isLockScreen();
+    return hasCustomShadow() && Config::expandShadow();
 }
 
 void ShapeCorners::Window::updateShadowPadding(bool applyEffect)
