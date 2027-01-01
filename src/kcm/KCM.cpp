@@ -142,15 +142,19 @@ ShapeCorners::KCM::KCM(QObject *parent, const KPluginMetaData &args) : KCModule(
         ui->ShadowInclusionList->setVisible(shadow);
         ui->ShadowExclusionList->setVisible(shadow);
     };
-    const auto linkRules = [this](bool linked) {
-        if (linked) {
+    const auto linkRules = [this] {
+        const bool custom = !ui->kcfg_UseNativeDecorationShadows->isChecked();
+        const bool independent = custom && !ui->kcfg_ShadowFollowRules->isChecked();
+        ui->kcfg_ShadowFollowRules->setEnabled(custom);
+        ui->ruleTarget->setEnabled(independent);
+        if (!independent) {
             ui->ruleTarget->setCurrentIndex(0);
         }
-        ui->ruleTarget->setEnabled(!linked);
     };
     connect(ui->ruleTarget, &QComboBox::currentIndexChanged, this, showRules);
     connect(ui->kcfg_ShadowFollowRules, &QCheckBox::toggled, this, linkRules);
-    linkRules(ui->kcfg_ShadowFollowRules->isChecked());
+    connect(ui->kcfg_UseNativeDecorationShadows, &QRadioButton::toggled, this, linkRules);
+    linkRules();
     showRules(ui->ruleTarget->currentIndex());
 
     const auto wireList = [this](QPushButton *add, QPushButton *remove, QListWidget *shape, QListWidget *shadow) {
@@ -356,22 +360,21 @@ void ShapeCorners::KCM::defaults()
 {
     // Reset widgets to defaults, keeping the saved config as the baseline for Apply
     KCModule::defaults();
-    load_ui(true);
+    load_ui();
     markAsChanged();
 }
 
-void ShapeCorners::KCM::load_ui(bool resetRules) const
+void ShapeCorners::KCM::load_ui() const
 {
     ui->InclusionList->clear();
     ui->ExclusionList->clear();
     ui->ShadowInclusionList->clear();
     ui->ShadowExclusionList->clear();
-    if (!resetRules) {
-        ui->InclusionList->addItems(config.inclusions());
-        ui->ExclusionList->addItems(config.exclusions());
-        ui->ShadowInclusionList->addItems(config.shadowInclusions());
-        ui->ShadowExclusionList->addItems(config.shadowExclusions());
-    }
+
+    ui->InclusionList->addItems(config.inclusions());
+    ui->ExclusionList->addItems(config.exclusions());
+    ui->ShadowInclusionList->addItems(config.shadowInclusions());
+    ui->ShadowExclusionList->addItems(config.shadowExclusions());
 
     // Set outline group checkboxes based on thickness values
     ui->primaryOutline->setChecked(ui->kcfg_OutlineThickness->value() > 0);
