@@ -18,7 +18,7 @@ fi
 
 cd -- "$BUILD_DIR"
 
-if ctest > /dev/null; then
+if ctest -R KWinEffectSupport > /dev/null; then
     echo "Desktop effect \"KDE-Rounded-Corners\" is compatible with KWin and doesn't need re-installation."
 else
 
@@ -61,7 +61,7 @@ else
     kdialog --password "Enter password to install KDE-Rounded-Corners: " | sudo -S cmake --install "$BUILD_DIR"
 
     sh "$SCRIPT_DIR/load.sh"
-    if ctest > /dev/null; then
+    if ctest -R KWinEffectSupport > /dev/null; then
       kdialog --msgbox "Desktop effect \"KDE-Rounded-Corners\" is now installed and loaded."
     else
       kdialog --error "The installation was not successful.\nSee logs by compiling manually."
